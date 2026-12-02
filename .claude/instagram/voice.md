@@ -16,8 +16,10 @@ In a cloud session that path does not persist, so tell the skill to read
 
 - **Name:** Monolit Labs, a brand voice, not a personal account. Monolit Labs
   is an AI and software company based in Bali.
-- **Who writes the content:** the content strategy manager. Drafts are written
-  for the brand, not for a person to say out loud.
+- **Who writes the content:** the content strategy manager, who owns the
+  Instagram content plan and account optimization. Drafts are written for the
+  brand, not for a person to say out loud. Lean on `/ig-plan`, `/ig-audit` and
+  `/ig-profile` for that work.
 - **Handle:** TODO (hashtags use #monolitlabs, site is monolitlabs.ai)
 - **What I do, in one sentence:** Builds websites, software and automation
   around how a business actually operates, starting from the problem, not the tool.
@@ -120,5 +122,6 @@ some, drafts will come back with `{{your number}}`, which is the safe behavior.
   and explainers can point to articles. (inferred, confirm)
 - **Note:** the captions use one soft ask each ("Book a free consultation",
   "Try it now!"), which fits the one-ask rule.
-- **Hashtags:** still undecided. The captions use five, mixed case.
-  `/ig-caption` defaults to three. TODO: pick one.
+- **Hashtags:** three per caption, not five. Always include #MonolitLabs, then
+  two that fit the post. The three existing captions used five, so do not copy
+  that.
