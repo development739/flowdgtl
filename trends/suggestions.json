@@ -1,9 +1,11 @@
 {
-  "written_by": "Claude, from the 2026-12-11 run (headlines and metrics only; source articles not read)",
+  "written_by": "Claude, from the 2026-12-11 runs (headlines, titles and metrics only; articles and videos not read or watched)",
   "written_for_run": "2026-12-11T16:52:22Z",
   "hooks": [
     {
-      "id": "h1", "cluster": "AI at work", "topic": "adoption",
+      "id": "h1",
+      "cluster": "AI at work",
+      "topic": "adoption",
       "text": "Most teams have AI at work. Very few use it every day.",
       "why": "Several surveys in the window point to usage being wide but shallow.",
       "evidence": [
@@ -13,7 +15,9 @@
       ]
     },
     {
-      "id": "h2", "cluster": "AI at work", "topic": "adoption",
+      "id": "h2",
+      "cluster": "AI at work",
+      "topic": "adoption",
       "text": "AI adoption isn't a software problem. It's an org chart problem.",
       "why": "The highest-scoring adoption post on Hacker News frames it as org design; news coverage points at trust and training.",
       "evidence": [
@@ -23,7 +27,9 @@
       ]
     },
     {
-      "id": "h3", "cluster": "Business automation", "topic": "workflow",
+      "id": "h3",
+      "cluster": "Business automation",
+      "topic": "workflow",
       "text": "Your AI pilot worked. That's not a reason to scale it.",
       "why": "Counter-take with support in several posts: hidden costs, failed scale-ups, guides on when not to automate.",
       "evidence": [
@@ -33,7 +39,9 @@
       ]
     },
     {
-      "id": "h4", "cluster": "SaaS", "topic": "saas",
+      "id": "h4",
+      "cluster": "SaaS",
+      "topic": "saas",
       "text": "SaaS isn't dead. The easy-to-copy kind is.",
       "why": "Founders are asking whether SaaS is still worth building, while coverage of the 'SaaSpocalypse' names clear winners.",
       "evidence": [
@@ -43,7 +51,9 @@
       ]
     },
     {
-      "id": "h5", "cluster": "SaaS", "topic": "saas",
+      "id": "h5",
+      "cluster": "SaaS",
+      "topic": "saas",
       "text": "Someone cloned a SaaS in 30 minutes. Here's what they couldn't clone.",
       "why": "Builders are replacing or cloning tools themselves; the angle is what still makes a product defensible.",
       "evidence": [
@@ -53,7 +63,9 @@
       ]
     },
     {
-      "id": "h6", "cluster": "AI news", "topic": "coding agent",
+      "id": "h6",
+      "cluster": "AI news",
+      "topic": "coding agent",
       "text": "AI didn't remove the bottleneck in software teams. It moved it to code review.",
       "why": "One of the most upvoted agent posts of the month, and it applies to any team handing work to AI.",
       "evidence": [
@@ -61,7 +73,9 @@
       ]
     },
     {
-      "id": "h7", "cluster": "Business automation", "topic": "agent",
+      "id": "h7",
+      "cluster": "Business automation",
+      "topic": "agent",
       "text": "Before you hand a task to an AI agent, ask who it actually works for.",
       "why": "The top agent post of the month (1,038 points) and several news items are about trust and control of agents.",
       "evidence": [
@@ -71,7 +85,9 @@
       ]
     },
     {
-      "id": "h8", "cluster": "AI at work", "topic": "employee",
+      "id": "h8",
+      "cluster": "AI at work",
+      "topic": "employee",
       "text": "PwC is putting $100M into training its people on AI, not replacing them.",
       "why": "Concrete, named example for the reskill-vs-replace debate.",
       "evidence": [
@@ -80,7 +96,9 @@
       ]
     },
     {
-      "id": "h9", "cluster": "AI news", "topic": "ipo",
+      "id": "h9",
+      "cluster": "AI news",
+      "topic": "ipo",
       "text": "Anthropic's IPO, in four headlines.",
       "why": "IPO was a top-15 topic over 30 days; a timeline post lets the headlines carry the story.",
       "evidence": [
@@ -89,11 +107,25 @@
         "Anthropic breaks below $83 IPO price",
         "Anthropic CEO Dario Amodei and Sister Daniela Sold $561M in Stock During IPO"
       ]
+    },
+    {
+      "id": "h10",
+      "cluster": "Business automation",
+      "topic": "agents",
+      "text": "Not every workflow needs an AI agent. Some run better with no AI at all.",
+      "why": "Two of the most-viewed automation videos this month question building agents for everything; pairs with the enterprise 'when not to automate' coverage.",
+      "evidence": [
+        "Tokenless automation: Some things are better token-free",
+        "Anthropic's Engineers Stopped Building AI Agents",
+        "When not to automate workflows: An enterprise guide"
+      ]
     }
   ],
   "carousels": [
     {
-      "id": "c1", "cluster": "AI at work", "topic": "adoption",
+      "id": "c1",
+      "cluster": "AI at work",
+      "topic": "adoption",
       "title": "Why AI adoption stalls after the pilot",
       "slides": [
         "Hook: Most teams have AI. Very few use it every day.",
@@ -113,7 +145,9 @@
       ]
     },
     {
-      "id": "c2", "cluster": "SaaS", "topic": "saas",
+      "id": "c2",
+      "cluster": "SaaS",
+      "topic": "saas",
       "title": "The SaaSpocalypse: who's losing, who's winning",
       "slides": [
         "Hook: SaaS isn't dead. The easy-to-copy kind is.",
@@ -132,7 +166,9 @@
       ]
     },
     {
-      "id": "c3", "cluster": "Business automation", "topic": "workflow",
+      "id": "c3",
+      "cluster": "Business automation",
+      "topic": "workflow",
       "title": "When not to automate a workflow",
       "slides": [
         "Hook: Your AI pilot worked. That's not a reason to scale it.",
@@ -150,7 +186,9 @@
       ]
     },
     {
-      "id": "c4", "cluster": "Business automation", "topic": "agent",
+      "id": "c4",
+      "cluster": "Business automation",
+      "topic": "agent",
       "title": "Can you trust an AI agent with your business?",
       "slides": [
         "Hook: Before you hand a task to an AI agent, ask who it works for.",

@@ -247,6 +247,8 @@ class Fetcher:
                 if not it:
                     continue
                 sn, st = it.get("snippet", {}), it.get("statistics", {})
+                if str(sn.get("categoryId")) in self.cfg.get("youtube_exclude_categories", {}):
+                    continue  # off-niche category per YouTube's own label (see config.json)
                 created = datetime.strptime(sn["publishedAt"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
                 if not self._in_window(created):
                     continue

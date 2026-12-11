@@ -296,5 +296,13 @@
     "onboarding",
     "customer support"
   ],
-  "instagram_note": "Hashtags chosen by hand as widely used niche tags; the Instagram API gives no hashtag popularity figures. Meta allows 30 unique hashtags per 7 days."
+  "instagram_note": "Hashtags chosen by hand as widely used niche tags; the Instagram API gives no hashtag popularity figures. Meta allows 30 unique hashtags per 7 days.",
+  "youtube_exclude_categories": {
+    "1": "Film & Animation",
+    "10": "Music",
+    "17": "Sports",
+    "20": "Gaming",
+    "23": "Comedy",
+    "24": "Entertainment"
+  }
 }
