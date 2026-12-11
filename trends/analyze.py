@@ -21,12 +21,12 @@ SCORING (per window of 7, 14 or 30 days, ending at fetch time)
 
   mentions   M  posts in the window whose title contains the phrase
   engagement E  sum of each post's engagement percentile within its own source
-                (Reddit/HN: upvotes, YouTube: views, Instagram: likes). Percentiles make sources
+                (Reddit/HN: upvotes, YouTube and Stack Exchange: views, Instagram: likes). Percentiles make sources
                 comparable. Posts without a metric (all Google News) add 0 and
                 lower the topic's metric_coverage, which the dashboard shows.
   breadth    B  distinct sources mentioning the phrase
   momentum   R  (posts in newer half of window + 1) / (posts in older half + 1),
-                counted on Reddit, HN and YouTube only: Google News (newest 100 per
+                counted on Reddit, HN, YouTube and Stack Exchange only: Google News (newest 100 per
                 query) and Instagram (top/recent hashtag media) are recency-biased samples.
 
   score = 100 * (0.40 * M/max(M) + 0.30 * E/max(E)
@@ -35,7 +35,8 @@ SCORING (per window of 7, 14 or 30 days, ending at fetch time)
   The last factor keeps 3-vs-0 post counts from looking like a surge.
 
 QUESTIONS
-  Reddit and HN titles that contain "?" or open with a question word. Titles are
+  Every Stack Exchange post, plus Reddit and HN titles that contain "?" or open
+  with a question word. Titles are
   grouped when they share >= 2 content words and token Jaccard >= 0.34. Groups
   rank by times asked, then summed engagement percentile.
 """
@@ -59,12 +60,15 @@ TOP_QUESTIONS = 30
 EVIDENCE_PER_ROW = 8
 WEIGHTS = {"mentions": 0.40, "engagement": 0.30, "breadth": 0.15, "momentum": 0.15}
 SOURCE_LABEL = {"reddit": "Reddit", "hn": "Hacker News", "youtube": "YouTube", "gnews": "Google News",
-                "instagram": "Instagram"}
-PRIMARY_METRIC = {"reddit": "upvotes", "hn": "upvotes", "youtube": "views", "gnews": None, "instagram": "likes"}
-METRIC_LABEL = {"reddit": "upvotes", "hn": "points", "youtube": "views", "gnews": "none", "instagram": "likes"}
+                "stackexchange": "Stack Exchange", "instagram": "Instagram"}
+PRIMARY_METRIC = {"reddit": "upvotes", "hn": "upvotes", "youtube": "views", "gnews": None,
+                  "stackexchange": "views", "instagram": "likes"}
+METRIC_LABEL = {"reddit": "upvotes", "hn": "points", "youtube": "views", "gnews": "none",
+                "stackexchange": "views", "instagram": "likes"}
 CLUSTER_LABEL = {}  # filled from config.json
-QUESTION_SOURCES = {"reddit", "hn"}
-MOMENTUM_SOURCES = {"reddit", "hn", "youtube"}
+QUESTION_SOURCES = {"reddit", "hn", "stackexchange"}
+ALWAYS_QUESTIONS = {"stackexchange"}  # every Stack Exchange post is a question
+MOMENTUM_SOURCES = {"reddit", "hn", "youtube", "stackexchange"}
 GENERIC = set("""
 say says said tell tells told want wants wanted announce announces announced report reports reported
 reveal reveals unveil unveils launch launches plan plans warn warns call calls join joins add adds
@@ -317,7 +321,8 @@ class Analyzer:
     def questions(self, days):
         items, _ = self.window_items(days)
         pct = self.percentiles(items)
-        qs = [it for it in items if it["source"] in QUESTION_SOURCES and self.is_question(it["title"])]
+        qs = [it for it in items if it["source"] in QUESTION_SOURCES
+              and (it["source"] in ALWAYS_QUESTIONS or self.is_question(it["title"]))]
         qs.sort(key=lambda it: -(pct[it["uid"]] or 0))
         groups = []
         for it in qs:
@@ -389,6 +394,8 @@ def source_summary(raw, log):
     rows = []
     for s, label in SOURCE_LABEL.items():
         reqs = [r for r in log if r["source"] == s]
+        if not reqs:
+            continue  # source not part of this run (e.g. opt-in Instagram)
         its = [it for it in raw["items"] if it["source"] == s]
         errors = [r["error"] for r in reqs if r["status"] != "ok"]
         metric = PRIMARY_METRIC[s]

@@ -34,6 +34,14 @@
       "instagram_hashtags": [
         "chatgpt",
         "aitools"
+      ],
+      "stackexchange": [
+        {
+          "site": "ai"
+        },
+        {
+          "site": "genai"
+        }
       ]
     },
     "saas": {
@@ -57,6 +65,16 @@
       "instagram_hashtags": [
         "saas",
         "saasstartup"
+      ],
+      "stackexchange": [
+        {
+          "site": "softwarerecs",
+          "q": "SaaS"
+        },
+        {
+          "site": "stackoverflow",
+          "tagged": "saas"
+        }
       ]
     },
     "ai_at_work": {
@@ -85,6 +103,16 @@
       "instagram_hashtags": [
         "aiforbusiness",
         "futureofwork"
+      ],
+      "stackexchange": [
+        {
+          "site": "workplace",
+          "q": "AI"
+        },
+        {
+          "site": "softwarerecs",
+          "q": "AI"
+        }
       ]
     },
     "automation": {
@@ -114,6 +142,24 @@
         "businessautomation",
         "aiautomation",
         "n8n"
+      ],
+      "stackexchange": [
+        {
+          "site": "stackoverflow",
+          "tagged": "n8n"
+        },
+        {
+          "site": "stackoverflow",
+          "tagged": "zapier"
+        },
+        {
+          "site": "stackoverflow",
+          "tagged": "power-automate"
+        },
+        {
+          "site": "webapps",
+          "q": "automation"
+        }
       ]
     }
   },

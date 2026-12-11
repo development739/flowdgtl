@@ -31,6 +31,7 @@ RAW = {"fetched_at": "2026-01-30T12:00:00Z", "window_start": "2025-12-31T12:00:0
     item("r8", "reddit", "Tips for cutting costs in ops", 2, upvotes=4),
     item("r9", "hn", "Cutting costs with local models", 2, upvotes=9),
     item("r6", "reddit", "How do I start with n8n workflow?", 29, upvotes=8),
+    item("s1", "stackexchange", "n8n webhook node returns 404 behind nginx", 20, views=150),
 ]}
 
 
@@ -71,6 +72,10 @@ class AnalyzeTest(unittest.TestCase):
             self.assertAlmostEqual(r["score"], round(parts, 1), places=1)
         self.assertEqual(rows[0]["key"], "n8n workflow")
         self.assertEqual([r["rank"] for r in rows], list(range(1, len(rows) + 1)))
+
+    def test_stackexchange_posts_count_as_questions(self):
+        rows, ev = self.a.questions(30)
+        self.assertIn("s1", {e["url"].rsplit("/", 1)[1] for e in ev})
 
     def test_questions_grouped(self):
         rows, ev = self.a.questions(30)

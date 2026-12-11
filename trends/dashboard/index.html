@@ -120,7 +120,7 @@
 
   <section class="tr-section" id="questions" data-embeddable>
     <h2>Questions people are asking</h2>
-    <p>Reddit and Hacker News titles phrased as questions. Titles that ask the same thing are grouped and counted; the list is ordered by how often a question comes up, then by engagement.</p>
+    <p>Every Stack Exchange question, plus Reddit and Hacker News titles phrased as questions. Titles that ask the same thing are grouped and counted; the list is ordered by how often a question comes up, then by engagement.</p>
     <p class="tr-small tr-warn" data-draw="q-note"></p>
     <ul class="tr-qs" data-draw="questions" data-source="questions question_evidence"></ul>
   </section>
@@ -141,11 +141,11 @@
       <p><b>Score</b> = 100 × (0.40 × mentions ÷ top mentions + 0.30 × engagement ÷ top engagement + 0.15 × source breadth + 0.15 × momentum).</p>
       <ul>
         <li><b>Mentions</b>: posts in the window whose title contains the topic.</li>
-        <li><b>Engagement</b>: each post's percentile against other posts from the same source (Reddit upvotes, Hacker News points, YouTube views), added up. Percentiles let different sources be compared. A post with no metric adds 0; Google News has no engagement data, so every Google News post is marked missing.</li>
+        <li><b>Engagement</b>: each post's percentile against other posts from the same source (Reddit upvotes, Hacker News points, YouTube and Stack Exchange views), added up. Percentiles let different sources be compared. A post with no metric adds 0; Google News has no engagement data, so every Google News post is marked missing.</li>
         <li><b>Source breadth</b>: how many of the sources that loaded mention the topic.</li>
         <li><b>Momentum</b>: posts in the newer half of the window against the older half, scaled down when fewer than 10 posts are behind it. Google News is left out because its feed returns only the newest 100 items per search.</li>
       </ul>
-      <p><b>Questions</b> are grouped when two titles share at least two key words and enough of their words overall.</p>
+      <p><b>Questions</b> are every Stack Exchange post plus Reddit and Hacker News titles phrased as questions. They are grouped when two titles share at least two key words and enough of their words overall.</p>
       <p><b>Nothing is estimated.</b> A number a source doesn't return is shown as missing, never filled in. The code and settings that produced each file are attached to it under Sources.</p>
     </div>
   </details>
@@ -354,10 +354,12 @@
   const { el, postItem, failed, fmtInt, fmtDate, parseTs } = window.TRH;
   dash.draw('q-note', (n) => {
     const s = dash.data('sources');
-    const reddit = s.status === 'ok' ? s.data.find((r) => r.source === 'Reddit') : null;
+    const rows = s.status === 'ok' ? s.data : [];
+    const loaded = rows.filter((r) => ['Reddit', 'Hacker News', 'Stack Exchange'].includes(r.source) && +r.posts > 0).map((r) => r.source);
+    const reddit = rows.find((r) => r.source === 'Reddit');
     const off = reddit && +reddit.posts === 0;
     n.hidden = !off;
-    n.textContent = off ? 'Reddit failed on this run, so every question comes from Hacker News, where the same question is rarely posted twice. Expect higher repeat counts once Reddit loads.' : '';
+    n.textContent = off ? 'Reddit failed on this run, so questions come only from ' + (loaded.join(' and ') || 'no source') + '. The same question is rarely posted twice there, so most show ×1. Expect higher repeat counts once Reddit loads.' : '';
   });
   dash.draw('questions', (node) => {
     if (failed(node, 'questions', 'Questions') || failed(node, 'question_evidence', 'Questions')) return;

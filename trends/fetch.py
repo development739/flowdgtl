@@ -5,6 +5,7 @@ Sources
   hn       Hacker News via the official Algolia search API
   youtube  YouTube Data API v3 (search.list + videos.list)
   gnews    Google News RSS search feed (no engagement metrics: all marked missing)
+  stackexchange  Stack Exchange API 2.3 (no key needed; ~300 requests/day per IP)
   instagram Instagram Graph API hashtag search (top + recent media; likes/comments
            may be hidden, then marked missing). Needs a Meta access token with
            Instagram Public Content Access, linked to an Instagram Business account.
@@ -23,6 +24,8 @@ from __future__ import annotations
 
 import base64
 import email.utils
+import gzip
+import html
 import json
 import os
 import sys
@@ -68,9 +71,15 @@ class Fetcher:
         for attempt in range(3):
             try:
                 with urllib.request.urlopen(req, timeout=timeout) as r:
-                    return r.read()
+                    body = r.read()
+                    if r.headers.get("Content-Encoding") == "gzip" or body[:2] == b"\x1f\x8b":
+                        body = gzip.decompress(body)
+                    return body
             except urllib.error.HTTPError as e:
-                body = e.read()[:300].decode("utf-8", "replace")
+                raw = e.read()
+                if raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                body = raw[:300].decode("utf-8", "replace")
                 last = f"HTTP {e.code}: {body.strip()}"
                 if e.code in (429, 500, 502, 503, 504) and attempt < 2:
                     time.sleep(2 * (attempt + 1))
@@ -303,6 +312,58 @@ class Fetcher:
                 n += 1
             self._record("gnews", cluster, q, endpoint, "ok", n)
 
+    # ---------- stack exchange ----------
+    def stackexchange(self, cluster: str, spec: dict):
+        since = int(self.since.timestamp())
+        for q in spec.get("stackexchange", []):
+            site = q["site"]
+            params = {"site": site, "fromdate": since, "pagesize": 100, "order": "desc", "sort": "creation"}
+            if q.get("tagged"):
+                params["tagged"] = q["tagged"]
+            path = "/search/advanced" if q.get("q") else "/questions"
+            if q.get("q"):
+                params["q"] = q["q"]
+            if os.environ.get("STACKEXCHANGE_KEY"):
+                params["key"] = os.environ["STACKEXCHANGE_KEY"]
+            label = f"{site}: " + (f"[{q['tagged']}]" if q.get("tagged") else "") + (q.get("q") or "")
+            n, page, err = 0, 1, None
+            endpoint = f"https://api.stackexchange.com/2.3{path}?{urllib.parse.urlencode(params)}"
+            while page <= 3:
+                params["page"] = page
+                try:
+                    d = self._json(f"https://api.stackexchange.com/2.3{path}?{urllib.parse.urlencode(params)}")
+                except RuntimeError as e:
+                    err = str(e)
+                    break
+                for it in d.get("items", []):
+                    created = datetime.fromtimestamp(it.get("creation_date", 0), timezone.utc)
+                    if not self._in_window(created) or not it.get("link"):
+                        continue
+                    self._add({
+                        "uid": f"se:{site}:{it['question_id']}",
+                        "source": "stackexchange",
+                        "title": html.unescape(it.get("title", "")).strip(),
+                        "text": "",
+                        "url": it["link"],
+                        "external_url": None,
+                        "published_at": iso(created),
+                        "author": (it.get("owner") or {}).get("display_name"),
+                        "community": f"{site}.stackexchange" if site not in ("stackoverflow",) else "Stack Overflow",
+                        "metrics": {"upvotes": it.get("score"), "comments": None,
+                                    "views": it.get("view_count"), "likes": None,
+                                    "answers": it.get("answer_count")},
+                    }, cluster, label)
+                    n += 1
+                if d.get("backoff"):
+                    time.sleep(int(d["backoff"]) + 1)
+                if not d.get("has_more"):
+                    break
+                page += 1
+            if err:
+                self._record("stackexchange", cluster, label, endpoint, "error", n, error=err)
+            else:
+                self._record("stackexchange", cluster, label, endpoint, "ok", n)
+
     # ---------- instagram ----------
     GRAPH = "https://graph.facebook.com/v21.0"
 
@@ -379,7 +440,7 @@ class Fetcher:
 
 
 def main(argv: list[str]) -> int:
-    sources = argv[1:] or ["reddit", "hn", "youtube", "gnews"]  # instagram: opt-in (`python3 fetch.py instagram`)
+    sources = argv[1:] or ["reddit", "hn", "youtube", "gnews", "stackexchange"]  # instagram: opt-in (`python3 fetch.py instagram`)
     cfg = json.loads((HERE / "config.json").read_text())
     f = Fetcher(cfg)
     f.run(sources)
