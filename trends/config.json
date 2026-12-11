@@ -1,48 +1,235 @@
 {
   "niche": "AI news, SaaS, AI at work and business automation",
-  "window_days": [7, 14, 30],
+  "window_days": [
+    7,
+    14,
+    30
+  ],
   "user_agent": "flowdgtl-trends/0.1 (public trends research)",
   "clusters": {
     "ai_news": {
       "label": "AI news",
-      "reddit_subreddits": ["artificial", "OpenAI", "ClaudeAI", "LocalLLaMA", "singularity"],
+      "reddit_subreddits": [
+        "artificial",
+        "OpenAI",
+        "ClaudeAI",
+        "LocalLLaMA",
+        "singularity"
+      ],
       "reddit_queries": [],
-      "hn_queries": ["OpenAI", "Anthropic", "Gemini", "LLM", "AI model"],
-      "youtube_queries": ["AI news this week"],
-      "gnews_queries": ["artificial intelligence", "OpenAI OR Anthropic OR \"Google Gemini\""]
+      "hn_queries": [
+        "OpenAI",
+        "Anthropic",
+        "Gemini",
+        "LLM",
+        "AI model"
+      ],
+      "youtube_queries": [
+        "AI news this week"
+      ],
+      "gnews_queries": [
+        "artificial intelligence",
+        "OpenAI OR Anthropic OR \"Google Gemini\""
+      ]
     },
     "saas": {
       "label": "SaaS",
-      "reddit_subreddits": ["SaaS", "microsaas", "startups"],
+      "reddit_subreddits": [
+        "SaaS",
+        "microsaas",
+        "startups"
+      ],
       "reddit_queries": [],
-      "hn_queries": ["SaaS", "B2B software"],
-      "youtube_queries": ["SaaS business"],
-      "gnews_queries": ["SaaS software"]
+      "hn_queries": [
+        "SaaS",
+        "B2B software"
+      ],
+      "youtube_queries": [
+        "SaaS business"
+      ],
+      "gnews_queries": [
+        "SaaS software"
+      ]
     },
     "ai_at_work": {
       "label": "AI at work",
-      "reddit_subreddits": ["ChatGPTPro", "ArtificialInteligence"],
-      "reddit_queries": ["AI at work", "AI adoption company", "AI training employees"],
-      "hn_queries": ["AI adoption", "AI productivity"],
-      "youtube_queries": ["AI at work", "AI for teams"],
-      "gnews_queries": ["AI adoption workplace", "AI training employees"]
+      "reddit_subreddits": [
+        "ChatGPTPro",
+        "ArtificialInteligence"
+      ],
+      "reddit_queries": [
+        "AI at work",
+        "AI adoption company",
+        "AI training employees"
+      ],
+      "hn_queries": [
+        "AI adoption",
+        "AI productivity"
+      ],
+      "youtube_queries": [
+        "AI at work",
+        "AI for teams"
+      ],
+      "gnews_queries": [
+        "AI adoption workplace",
+        "AI training employees"
+      ]
     },
     "automation": {
       "label": "Business automation",
-      "reddit_subreddits": ["automation", "nocode", "n8n", "zapier"],
-      "reddit_queries": ["AI agents business"],
-      "hn_queries": ["workflow automation", "AI agents"],
-      "youtube_queries": ["n8n automation", "AI agents business automation"],
-      "gnews_queries": ["business automation AI agents"]
+      "reddit_subreddits": [
+        "automation",
+        "nocode",
+        "n8n",
+        "zapier"
+      ],
+      "reddit_queries": [
+        "AI agents business"
+      ],
+      "hn_queries": [
+        "workflow automation",
+        "AI agents"
+      ],
+      "youtube_queries": [
+        "n8n automation",
+        "AI agents business automation"
+      ],
+      "gnews_queries": [
+        "business automation AI agents"
+      ]
     }
   },
   "domain_stopwords": [
-    "ai", "artificial", "intelligence", "new", "using", "use", "used", "best", "get", "got", "make",
-    "one", "like", "just", "now", "via", "vs", "way", "really", "anyone", "need", "help", "thoughts",
-    "question", "update", "week", "today", "day", "year", "years", "time", "people", "thing", "things",
-    "video", "news", "latest", "free", "full", "guide", "tutorial", "step", "first", "build", "built",
-    "show", "hn", "ask", "launch", "launches", "launched", "says", "said", "could", "would", "will",
-    "want", "know", "think", "going", "much", "many", "still", "even", "ever", "every", "good", "better",
-    "2025", "2026", "reddit", "post", "posts", "here", "there", "what", "why", "how", "who", "which"
+    "ai",
+    "artificial",
+    "intelligence",
+    "new",
+    "using",
+    "use",
+    "used",
+    "best",
+    "get",
+    "got",
+    "make",
+    "one",
+    "like",
+    "just",
+    "now",
+    "via",
+    "vs",
+    "way",
+    "really",
+    "anyone",
+    "need",
+    "help",
+    "thoughts",
+    "question",
+    "update",
+    "week",
+    "today",
+    "day",
+    "year",
+    "years",
+    "time",
+    "people",
+    "thing",
+    "things",
+    "video",
+    "news",
+    "latest",
+    "free",
+    "full",
+    "guide",
+    "tutorial",
+    "step",
+    "first",
+    "build",
+    "built",
+    "show",
+    "hn",
+    "ask",
+    "launch",
+    "launches",
+    "launched",
+    "says",
+    "said",
+    "could",
+    "would",
+    "will",
+    "want",
+    "know",
+    "think",
+    "going",
+    "much",
+    "many",
+    "still",
+    "even",
+    "ever",
+    "every",
+    "good",
+    "better",
+    "2025",
+    "2026",
+    "reddit",
+    "post",
+    "posts",
+    "here",
+    "there",
+    "what",
+    "why",
+    "how",
+    "who",
+    "which"
+  ],
+  "topic_terms": [
+    "agent",
+    "agentic",
+    "model",
+    "automation",
+    "workflow",
+    "productivity",
+    "employee",
+    "workplace",
+    "adoption",
+    "training",
+    "upskilling",
+    "coding",
+    "chatbot",
+    "copilot",
+    "pricing",
+    "churn",
+    "startup",
+    "layoff",
+    "job",
+    "security",
+    "privacy",
+    "regulation",
+    "open-source",
+    "benchmark",
+    "reasoning",
+    "inference",
+    "gpu",
+    "chip",
+    "datacenter",
+    "funding",
+    "acquisition",
+    "ipo",
+    "valuation",
+    "rag",
+    "fine-tuning",
+    "prompt",
+    "integration",
+    "api",
+    "crm",
+    "no-code",
+    "low-code",
+    "vibe",
+    "hallucination",
+    "safety",
+    "copyright",
+    "subscription",
+    "b2b",
+    "onboarding",
+    "customer support"
   ]
 }

@@ -7,8 +7,12 @@ A metric a source doesn't return is stored as null and shown as missing, never a
 ```bash
 python3 fetch.py            # all sources; or e.g. `python3 fetch.py hn gnews`
 python3 analyze.py
+python3 attach_suggestions.py   # after updating suggestions.json for the new run
+python3 export_dashboard.py     # packages data/dash/*.json for the dashboard
 python3 -m unittest discover tests
 ```
+
+Dashboard page: `dashboard/index.html`. Its data files are uploaded from `data/dash/`.
 
 Outputs go to `data/raw/` (posts + request log) and `data/out/` (dashboard rows). Both are git-ignored.
 Sources, subreddits and search queries live in `config.json`.

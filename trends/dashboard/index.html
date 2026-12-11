@@ -1,0 +1,401 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .tr { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .tr-head { display: grid; gap: var(--cds-gap-sm); }
+  .tr-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.15; }
+  .tr-lede { margin: 0; max-width: 68ch; line-height: 1.5; }
+  .tr-muted { color: var(--color-fg-muted); }
+  .tr-small { font-size: var(--cds-font-size-caption); }
+  .tr-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-md); justify-content: space-between; }
+  .tr-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+  .tr-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 14px; border: 0; background: transparent; color: var(--color-fg-muted); cursor: pointer; }
+  .tr-seg button + button { border-left: 1px solid var(--color-border-line); }
+  .tr-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+  .tr-seg button:focus-visible, .tr-topic-btn:focus-visible, .tr a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .tr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .tr h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tr-section > p { margin: 0 0 var(--cds-gap-md); max-width: 72ch; line-height: 1.5; }
+  .tr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .tr-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); min-height: 96px; }
+  .tr-src { display: grid; gap: 4px; align-content: start; }
+  .tr-src-n { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .tr-pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; line-height: 1.5; white-space: nowrap; }
+  .tr-ok { color: var(--color-ok); } .tr-warn { color: var(--color-warn); } .tr-bad { color: var(--color-bad); }
+  .tr-missing { font-size: var(--cds-font-size-caption); color: var(--color-warn); border: 1px dashed currentColor; border-radius: 999px; padding: 0 7px; white-space: nowrap; }
+  .tr-topics { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--cds-gap-lg); align-items: start; }
+  @media (max-width: 760px) { .tr-topics { grid-template-columns: 1fr; } }
+  .tr-chart { position: relative; display: grid; gap: 6px; min-height: 420px; align-content: start; }
+  .tr-crow { display: grid; grid-template-columns: minmax(90px, 34%) 1fr 3.2em; gap: var(--cds-gap-sm); align-items: center; }
+  .tr-topic-btn { font: inherit; text-align: left; background: none; border: 0; padding: 2px 0; color: var(--color-fg); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tr-crow[aria-current="true"] .tr-topic-btn { font-weight: var(--cds-font-weight-medium); text-decoration: underline; text-underline-offset: 3px; }
+  .tr-track { display: flex; height: 16px; border-radius: 3px; overflow: hidden; background: transparent; }
+  .tr-track span { height: 100%; }
+  .tr-score { font-variant-numeric: tabular-nums; text-align: right; font-size: var(--cds-font-size-caption); }
+  .tr-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+  .tr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .tr-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); min-width: 190px; line-height: 1.5; }
+  .tr-tip b { font-weight: var(--cds-font-weight-medium); }
+  .tr-tip dl { display: grid; grid-template-columns: auto auto; gap: 0 12px; margin: 4px 0 0; }
+  .tr-tip dt { color: var(--cds-text-secondary); } .tr-tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .tr-posts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-md); min-height: 200px; }
+  .tr-post a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; line-height: 1.4; }
+  .tr-post a:hover { text-decoration-color: currentColor; }
+  .tr-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px; align-items: center; }
+  .tr-tablewrap { overflow-x: auto; }
+  .tr table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .tr th, .tr td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .tr th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); white-space: nowrap; }
+  .tr td.n, .tr th.n { text-align: right; }
+  .tr details > summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); padding: var(--cds-gap-xs) 0; }
+  .tr-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-md); min-height: 160px; }
+  .tr-q { display: grid; grid-template-columns: 3.5em 1fr; gap: var(--cds-gap-md); align-items: start; }
+  .tr-q-n { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; text-align: right; line-height: 1.2; }
+  .tr-q-n small { display: block; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tr-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 160px; }
+  .tr-idea { display: grid; gap: var(--cds-gap-sm); align-content: start; }
+  .tr-idea-text { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); line-height: 1.3; margin: 0; }
+  .tr-idea ol { margin: 0; padding-left: 1.4em; display: grid; gap: 2px; line-height: 1.45; }
+  .tr-idea .tr-posts { min-height: 0; gap: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-sm); }
+  .tr-tag { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tr-method { line-height: 1.55; max-width: 76ch; }
+  .tr-method code { font-size: 0.92em; }
+  .tr-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  @media print { .tr details { display: block; } .tr details > * { display: block; } .tr-seg { display: none; } .tr-tip { display: none; } }
+</style>
+
+<div class="tr">
+  <header class="tr-head" id="overview">
+    <h1 class="tr-title">Niche trends: AI news, SaaS, AI at work, business automation</h1>
+    <p class="tr-lede">In the last <b data-draw="win">—</b> days, <b data-draw="lead-topic" data-source="topics" data-field="topic">—</b> ranks first with a score of <b data-draw="lead-score" data-source="topics" data-field="score">—</b> from <b data-draw="lead-mentions" data-source="topics" data-field="mentions">—</b> posts. <span data-draw="lede-gap" class="tr-muted"></span></p>
+    <div class="tr-bar-row">
+      <div class="tr-seg" role="group" aria-label="Time window">
+        <button type="button" data-w="7" aria-pressed="false">7 days</button>
+        <button type="button" data-w="14" aria-pressed="false">14 days</button>
+        <button type="button" data-w="30" aria-pressed="true">30 days</button>
+      </div>
+      <span class="tr-small tr-muted">Fetched <span data-draw="asof" data-source="sources" data-field="fetched_at">—</span>. Every post links to its source.</span>
+    </div>
+  </header>
+
+  <section class="tr-section" id="sources-health">
+    <h2>What loaded on this run</h2>
+    <p class="tr-muted tr-small">A source that failed adds nothing to the ranking. A source without engagement numbers still counts toward mentions, but its posts are marked as missing a metric.</p>
+    <div class="tr-sources" data-draw="sources" data-source="sources"></div>
+  </section>
+
+  <section class="tr-section" id="topics" data-embeddable>
+    <h2>Topics ranked by score</h2>
+    <p>Each bar shows how a topic earned its score: mentions, engagement, how many sources carry it, and momentum. Select a topic to see the posts behind it.</p>
+    <div class="tr-topics">
+      <div>
+        <ul class="tr-legend" aria-hidden="true">
+          <li><i data-draw="sw0"></i>Mentions (40)</li>
+          <li><i data-draw="sw1"></i>Engagement (30)</li>
+          <li><i data-draw="sw2"></i>Source breadth (15)</li>
+          <li><i data-draw="sw3"></i>Momentum (15)</li>
+        </ul>
+        <div class="tr-chart dash-skeleton" id="topic-chart" data-draw="chart" data-source="topics"></div>
+      </div>
+      <div class="tr-card" id="topic-posts">
+        <h3>Posts behind “<span data-draw="sel-topic" data-source="topics" data-field="topic">—</span>”</h3>
+        <p class="tr-small tr-muted" style="margin:4px 0 12px"><span data-draw="sel-line"></span></p>
+        <ul class="tr-posts" data-draw="evidence" data-source="topic_evidence"></ul>
+      </div>
+    </div>
+    <details style="margin-top: var(--cds-gap-lg)" id="topic-table">
+      <summary>All ranked topics with score parts</summary>
+      <div class="tr-tablewrap">
+        <table data-source="topics" data-row-key="window,key">
+          <thead><tr>
+            <th class="n" data-field="rank">#</th><th data-field="topic">Topic</th><th class="n" data-field="score">Score</th>
+            <th class="n" data-field="mentions">Mentions</th><th class="n">Engagement</th><th class="n">Posts with a metric</th>
+            <th data-field="sources">Sources</th><th class="n">Momentum (older → newer half)</th><th data-field="clusters">Sub-niches</th>
+          </tr></thead>
+          <tbody data-draw="topic-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="tr-section" id="questions" data-embeddable>
+    <h2>Questions people are asking</h2>
+    <p>Reddit and Hacker News titles phrased as questions. Titles that ask the same thing are grouped and counted; the list is ordered by how often a question comes up, then by engagement.</p>
+    <p class="tr-small tr-warn" data-draw="q-note"></p>
+    <ul class="tr-qs" data-draw="questions" data-source="questions question_evidence"></ul>
+  </section>
+
+  <section class="tr-section" id="ideas" data-embeddable>
+    <h2>Hooks and carousel angles</h2>
+    <p>Suggestions written by Claude from this run's 30-day results. They don't change with the window above. Only headlines and metrics were read, so open each source before you post.</p>
+    <h3 style="margin: var(--cds-gap-md) 0 var(--cds-gap-sm)">Hooks</h3>
+    <div class="tr-ideas" data-draw="hooks" data-source="suggestions suggestion_evidence"></div>
+    <h3 style="margin: var(--cds-gap-lg) 0 var(--cds-gap-sm)">Carousel angles</h3>
+    <div class="tr-ideas" data-draw="carousels" data-source="suggestions suggestion_evidence"></div>
+  </section>
+
+  <details class="tr-section" id="method">
+    <summary>How topics are found and scored</summary>
+    <div class="tr-method">
+      <p><b>Topics</b> are phrases of one to three words taken from post titles and found in at least 3 posts in the window. Singular and plural count as one. A single word only counts if it is a name (a product, company, person or acronym) or on the niche word list. When a longer phrase covers at least 80% of a shorter one's posts, only the longer phrase is kept.</p>
+      <p><b>Score</b> = 100 × (0.40 × mentions ÷ top mentions + 0.30 × engagement ÷ top engagement + 0.15 × source breadth + 0.15 × momentum).</p>
+      <ul>
+        <li><b>Mentions</b>: posts in the window whose title contains the topic.</li>
+        <li><b>Engagement</b>: each post's percentile against other posts from the same source (Reddit upvotes, Hacker News points, YouTube views), added up. Percentiles let different sources be compared. A post with no metric adds 0; Google News has no engagement data, so every Google News post is marked missing.</li>
+        <li><b>Source breadth</b>: how many of the sources that loaded mention the topic.</li>
+        <li><b>Momentum</b>: posts in the newer half of the window against the older half, scaled down when fewer than 10 posts are behind it. Google News is left out because its feed returns only the newest 100 items per search.</li>
+      </ul>
+      <p><b>Questions</b> are grouped when two titles share at least two key words and enough of their words overall.</p>
+      <p><b>Nothing is estimated.</b> A number a source doesn't return is shown as missing, never filled in. The code and settings that produced each file are attached to it under Sources.</p>
+    </div>
+  </details>
+</div>
+
+<script>
+  window.TR = window.TR || { w: 30, topic: null };
+  const DRAWS = ['win', 'lead-topic', 'lead-score', 'lead-mentions', 'lede-gap', 'chart', 'sel-topic', 'sel-line', 'evidence', 'topic-rows', 'questions', 'q-note'];
+  document.querySelectorAll('.tr-seg button[data-w]').forEach((b) => {
+    b.addEventListener('click', () => {
+      TR.w = +b.dataset.w;
+      TR.topic = null;
+      document.querySelectorAll('.tr-seg button[data-w]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.w === TR.w)));
+      DRAWS.forEach((n) => dash.draw(n));
+    });
+  });
+</script>
+
+<script>
+  // shared helpers
+  const fmtDate = d3.utcFormat('%-d %b %Y');
+  const fmtStamp = d3.utcFormat('%-d %b %Y, %H:%M UTC');
+  const fmtInt = d3.format(',');
+  const parseTs = (s) => (s ? new Date(s) : null);
+  const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+  const enc = (v) => encodeURIComponent(String(v));
+  const PART_KEYS = ['mentions_part', 'engagement_part', 'breadth_part', 'momentum_part'];
+  const PART_LABELS = ['Mentions', 'Engagement', 'Source breadth', 'Momentum'];
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  }
+
+  function postItem(p) {
+    const url = safeUrl(p.url);
+    const title = url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: p.title }) : el('span', { text: p.title });
+    const meta = el('div', { class: 'tr-meta' },
+      el('span', { text: p.source + (p.community && p.community !== p.source ? ' · ' + p.community : '') }),
+      el('span', { text: p.published_at ? fmtDate(parseTs(p.published_at)) : 'date missing' }),
+      p.metric_value == null
+        ? el('span', { class: 'tr-missing', text: p.metric === 'none' ? 'no engagement data' : p.metric + ' missing' })
+        : el('span', { text: fmtInt(p.metric_value) + ' ' + p.metric }),
+      p.comments != null ? el('span', { text: fmtInt(p.comments) + ' comments' }) : null);
+    return el('li', { class: 'tr-post' }, title, meta);
+  }
+
+  function failed(node, id, what) {
+    const s = dash.data(id);
+    if (s.status !== 'loading') node.classList.remove('dash-skeleton');
+    if (s.status === 'error') { node.replaceChildren(el('p', { class: 'tr-error', text: what + " couldn't load." })); return true; }
+    if (s.status !== 'ok') { node.replaceChildren(); return true; }
+    return false;
+  }
+
+  function windowTopics() {
+    const t = dash.data('topics');
+    return t.status === 'ok' ? t.data.filter((r) => +r.window === TR.w).sort((a, b) => a.rank - b.rank) : [];
+  }
+  function selected() {
+    const rows = windowTopics();
+    return rows.find((r) => r.key === TR.topic) || rows[0] || null;
+  }
+  Object.assign(window, { TRH: { el, postItem, failed, windowTopics, selected, fmtDate, fmtStamp, fmtInt, parseTs, safeUrl, enc, PART_KEYS, PART_LABELS } });
+</script>
+
+<script>
+  const { el, windowTopics, fmtStamp, fmtInt, parseTs, enc } = window.TRH;
+  [0, 1, 2, 3].forEach((i) => dash.draw('sw' + i, (n) => { n.style.background = dash.colors[i]; }));
+  dash.draw('win', (n) => { n.textContent = String(TR.w); });
+
+  function lead(n, field, fmt) {
+    const top = windowTopics()[0];
+    if (!top) { n.textContent = '—'; n.removeAttribute('data-where'); return; }
+    n.setAttribute('data-where', 'window=' + TR.w + '&key=' + enc(top.key));
+    n.textContent = fmt ? fmt(top[field]) : String(top[field]);
+  }
+  dash.draw('lead-topic', (n) => lead(n, 'topic'));
+  dash.draw('lead-score', (n) => lead(n, 'score', (v) => (+v).toFixed(1)));
+  dash.draw('lead-mentions', (n) => lead(n, 'mentions', fmtInt));
+  dash.draw('lede-gap', (n) => {
+    const s = dash.data('sources');
+    if (s.status !== 'ok') { n.textContent = ''; return; }
+    const down = s.data.filter((r) => r.status === 'failed').map((r) => r.source);
+    n.textContent = down.length ? down.join(' and ') + ' failed on this run, so ' + (down.length > 1 ? 'they add' : 'it adds') + ' nothing yet.' : '';
+  });
+  dash.draw('asof', (n) => {
+    const s = dash.data('sources');
+    n.textContent = s.status === 'ok' && s.data[0] ? fmtStamp(parseTs(s.data[0].fetched_at)) : '—';
+  });
+
+  dash.draw('sources', (node) => {
+    if (window.TRH.failed(node, 'sources', 'Source status')) return;
+    node.replaceChildren(...dash.data('sources').data.map((r) => {
+      const noMetric = r.status !== 'failed' && (r.metric_coverage == null || +r.metric_coverage === 0);
+      const pill = r.status === 'failed' ? el('span', { class: 'tr-pill tr-bad', text: 'Failed' })
+        : r.status === 'partial' ? el('span', { class: 'tr-pill tr-warn', text: 'Partly loaded' })
+        : noMetric ? el('span', { class: 'tr-pill tr-warn', text: 'Loaded, no metrics' })
+        : el('span', { class: 'tr-pill tr-ok', text: 'Loaded' });
+      const where = 'source=' + enc(r.source);
+      return el('div', { class: 'tr-card tr-src' },
+        el('div', { class: 'tr-bar-row' }, el('h3', { text: r.source }), pill),
+        el('div', {}, el('span', { class: 'tr-src-n', 'data-source': 'sources', 'data-field': 'posts', 'data-where': where, text: fmtInt(r.posts) }), el('span', { class: 'tr-muted tr-small', text: ' posts' })),
+        el('div', { class: 'tr-small tr-muted', text: /^none/.test(r.ranking_metric) ? 'No engagement metric: marked missing on every post' : 'Ranked by ' + r.ranking_metric + (r.metric_coverage != null && r.status !== 'failed' && !noMetric ? ' · ' + Math.round(r.metric_coverage * 100) + '% of posts have it' : '') }),
+        r.first_error ? el('div', { class: 'tr-error', text: r.requests_failed + ' of ' + (r.requests_ok + r.requests_failed) + ' requests failed: ' + r.first_error }) : null);
+    }));
+  });
+</script>
+
+<script>
+  const { el, postItem, failed, windowTopics, selected, fmtInt, enc, PART_KEYS, PART_LABELS } = window.TRH;
+  const TOP_N = 15;
+
+  dash.draw('chart', {
+    mount(node) {
+      const tip = el('div', { class: 'tr-tip', hidden: '' });
+      return { tip };
+    },
+    update(node, made) {
+      if (failed(node, 'topics', 'Topics')) return;
+      const rows = windowTopics().slice(0, TOP_N);
+      if (!rows.length) { node.replaceChildren(el('p', { class: 'tr-muted', text: 'No topic reached 3 mentions in this window.' })); return; }
+      const max = d3.max(rows, (r) => +r.score) || 1;
+      const sel = selected();
+      const { tip } = made;
+      tip.hidden = true;
+      const show = (r, evt, anchor) => {
+        tip.replaceChildren(
+          el('b', { text: r.topic }),
+          el('div', { class: 'tr-muted', text: 'Score ' + (+r.score).toFixed(1) + ' · rank ' + r.rank }),
+          el('dl', {}, ...PART_KEYS.flatMap((k, i) => [el('dt', { text: PART_LABELS[i] }), el('dd', { text: (+r[k]).toFixed(1) })]),
+            el('dt', { text: 'Posts' }), el('dd', { text: fmtInt(r.mentions) }),
+            el('dt', { text: 'With a metric' }), el('dd', { text: Math.round(r.metric_coverage * 100) + '%' }),
+            el('dt', { text: 'Sources' }), el('dd', { text: r.sources })));
+        tip.hidden = false;
+        const box = node.getBoundingClientRect();
+        const a = anchor.getBoundingClientRect();
+        const left = Math.min(Math.max(0, a.left - box.left), Math.max(0, box.width - tip.offsetWidth));
+        tip.style.left = left + 'px';
+        tip.style.top = (a.bottom - box.top + 6) + 'px';
+      };
+      const lines = rows.map((r) => {
+        const btn = el('button', { type: 'button', class: 'tr-topic-btn', text: r.topic, 'aria-label': r.topic + ', score ' + (+r.score).toFixed(1) + ', ' + r.mentions + ' posts. Show posts.' });
+        const track = el('div', { class: 'tr-track', 'aria-hidden': 'true' });
+        track.style.width = (100 * r.score / max) + '%';
+        PART_KEYS.forEach((k, i) => {
+          const seg = el('span', {});
+          seg.style.width = (r.score > 0 ? 100 * r[k] / r.score : 0) + '%';
+          seg.style.background = dash.colors[i];
+          track.append(seg);
+        });
+        const wrap = el('div', {}, track);
+        const row = el('div', { class: 'tr-crow', 'aria-current': sel && sel.key === r.key ? 'true' : null }, btn, wrap,
+          el('span', { class: 'tr-score', 'data-source': 'topics', 'data-field': 'score', 'data-where': 'window=' + TR.w + '&key=' + enc(r.key), text: (+r.score).toFixed(1) }));
+        const pick = () => { TR.topic = r.key; ['chart', 'sel-topic', 'sel-line', 'evidence'].forEach((n) => dash.draw(n)); };
+        btn.addEventListener('click', pick);
+        wrap.addEventListener('click', pick);
+        wrap.addEventListener('mousemove', (e) => show(r, e, wrap));
+        wrap.addEventListener('mouseleave', () => { tip.hidden = true; });
+        btn.addEventListener('focus', () => show(r, null, wrap));
+        btn.addEventListener('blur', () => { tip.hidden = true; });
+        return row;
+      });
+      node.replaceChildren(...lines, tip);
+    },
+  });
+
+  dash.draw('sel-topic', (n) => {
+    const s = selected();
+    if (!s) { n.textContent = '—'; n.removeAttribute('data-where'); return; }
+    n.setAttribute('data-where', 'window=' + TR.w + '&key=' + enc(s.key));
+    n.textContent = s.topic;
+  });
+  dash.draw('sel-line', (n) => {
+    const s = selected();
+    n.textContent = s ? 'Rank ' + s.rank + ' in the last ' + TR.w + ' days · ' + fmtInt(s.mentions) + ' posts · ' + Math.round(s.metric_coverage * 100) + '% with an engagement metric · strongest first' : '';
+  });
+  dash.draw('evidence', (node) => {
+    if (failed(node, 'topic_evidence', 'Posts')) return;
+    const s = selected();
+    const rows = s ? dash.data('topic_evidence').data.filter((r) => +r.window === TR.w && r.key === s.key).sort((a, b) => a.n - b.n) : [];
+    node.replaceChildren(...(rows.length ? rows.map(postItem) : [el('li', { class: 'tr-muted', text: 'No posts for this topic in this window.' })]));
+  });
+
+  dash.draw('topic-rows', (tbody) => {
+    if (dash.data('topics').status !== 'ok') { tbody.replaceChildren(); return; }
+    tbody.replaceChildren(...windowTopics().map((r) => {
+      const tr = el('tr', { 'data-key': enc(r.window) + ',' + enc(r.key) });
+      const cov = r.metric_coverage == null ? el('span', { class: 'tr-missing', text: 'missing' }) : document.createTextNode(Math.round(r.metric_coverage * 100) + '%');
+      tr.append(
+        el('td', { class: 'n', text: String(r.rank) }), el('td', { text: r.topic }), el('td', { class: 'n', text: (+r.score).toFixed(1) }),
+        el('td', { class: 'n', text: fmtInt(r.mentions) }), el('td', { class: 'n', text: (+r.engagement).toFixed(1) }),
+        el('td', { class: 'n' }, cov), el('td', { text: r.sources }),
+        el('td', { class: 'n', text: r.earlier + ' → ' + r.recent }), el('td', { text: r.clusters }));
+      return tr;
+    }));
+  });
+</script>
+
+<script>
+  const { el, postItem, failed, fmtInt, fmtDate, parseTs } = window.TRH;
+  dash.draw('q-note', (n) => {
+    const s = dash.data('sources');
+    const reddit = s.status === 'ok' ? s.data.find((r) => r.source === 'Reddit') : null;
+    const off = reddit && +reddit.posts === 0;
+    n.hidden = !off;
+    n.textContent = off ? 'Reddit failed on this run, so every question comes from Hacker News, where the same question is rarely posted twice. Expect higher repeat counts once Reddit loads.' : '';
+  });
+  dash.draw('questions', (node) => {
+    if (failed(node, 'questions', 'Questions') || failed(node, 'question_evidence', 'Questions')) return;
+    const ev = dash.data('question_evidence').data;
+    const rows = dash.data('questions').data.filter((r) => +r.window === TR.w).sort((a, b) => a.rank - b.rank).slice(0, 15);
+    if (!rows.length) { node.replaceChildren(el('li', { class: 'tr-muted', text: 'No questions found in this window.' })); return; }
+    node.replaceChildren(...rows.map((q) => {
+      const posts = ev.filter((e) => e.key === q.key).sort((a, b) => a.n - b.n);
+      const first = posts[0];
+      const body = el('div', {});
+      body.append(first ? postItem({ ...first, title: q.question }) : el('div', { text: q.question }));
+      if (posts.length > 1) {
+        const more = el('details', {}, el('summary', { class: 'tr-small', text: 'All ' + posts.length + ' posts asking this' }), el('ul', { class: 'tr-posts' }, ...posts.map(postItem)));
+        body.append(more);
+      }
+      const n = el('div', { class: 'tr-q-n', 'aria-label': 'asked ' + q.times_asked + (q.times_asked === 1 ? ' time' : ' times') }, document.createTextNode('×' + q.times_asked), el('small', { text: q.times_asked === 1 ? 'once' : 'times' }));
+      return el('li', { class: 'tr-q' }, n, body);
+    }));
+  });
+</script>
+
+<script>
+  const { el, postItem, failed } = window.TRH;
+  function ideas(node, kind) {
+    if (failed(node, 'suggestions', 'Suggestions') || failed(node, 'suggestion_evidence', 'Suggestions')) return;
+    const ev = dash.data('suggestion_evidence').data;
+    const rows = dash.data('suggestions').data.filter((r) => r.kind === kind);
+    node.replaceChildren(...rows.map((s) => {
+      const posts = ev.filter((e) => e.id === s.id).sort((a, b) => a.n - b.n);
+      const card = el('article', { class: 'tr-card tr-idea', id: 'idea-' + s.id },
+        el('div', { class: 'tr-tag', text: s.cluster + ' · topic: ' + s.topic }),
+        el('p', { class: 'tr-idea-text', text: s.text }));
+      if (s.slides) card.append(el('ol', {}, ...s.slides.split(' | ').map((t) => el('li', { text: t }))));
+      if (s.why) card.append(el('div', { class: 'tr-small tr-muted', text: s.why }));
+      card.append(el('ul', { class: 'tr-posts' }, ...posts.map(postItem)));
+      return card;
+    }));
+  }
+  dash.draw('hooks', (n) => ideas(n, 'Hook'));
+  dash.draw('carousels', (n) => ideas(n, 'Carousel'));
+</script>

@@ -11,7 +11,13 @@ Run after fetch.py. Writes flat JSON row files to data/out/ for the dashboard:
 
 SCORING (per window of 7, 14 or 30 days, ending at fetch time)
   Topics are 1-3 word phrases from post titles, found in at least MIN_MENTIONS
-  posts. A shorter phrase is dropped when a longer one covers >= 80% of its posts.
+  posts. Singular and plural forms count as one topic; generic headline words
+  (GENERIC below and domain_stopwords in config.json) are not topics.
+  A single word is a topic only if it is a name (product, company, person or
+  acronym: capitalised mid-sentence in most of its uses, or mixed case/digits
+  like n8n, GPT-5) or listed in topic_terms in config.json. Phrases of 2-3
+  words are always candidates. A shorter phrase is dropped when a longer one
+  covers >= 80% of its posts.
 
   mentions   M  posts in the window whose title contains the phrase
   engagement E  sum of each post's engagement percentile within its own source
@@ -19,10 +25,14 @@ SCORING (per window of 7, 14 or 30 days, ending at fetch time)
                 comparable. Posts without a metric (all Google News) add 0 and
                 lower the topic's metric_coverage, which the dashboard shows.
   breadth    B  distinct sources mentioning the phrase
-  momentum   R  (posts in newer half of window + 1) / (posts in older half + 1)
+  momentum   R  (posts in newer half of window + 1) / (posts in older half + 1),
+                counted on Reddit, HN and YouTube only: the Google News feed returns
+                at most 100 items per query, newest first, which would fake momentum.
 
   score = 100 * (0.40 * M/max(M) + 0.30 * E/max(E)
-                 + 0.15 * (B-1)/(sources_with_data-1) + 0.15 * clip(log2(R)/2, 0, 1))
+                 + 0.15 * (B-1)/(sources_with_data-1)
+                 + 0.15 * clip(log2(R)/2, 0, 1) * min(1, momentum_posts/10))
+  The last factor keeps 3-vs-0 post counts from looking like a surge.
 
 QUESTIONS
   Reddit and HN titles that contain "?" or open with a question word. Titles are
@@ -50,7 +60,22 @@ EVIDENCE_PER_ROW = 8
 WEIGHTS = {"mentions": 0.40, "engagement": 0.30, "breadth": 0.15, "momentum": 0.15}
 SOURCE_LABEL = {"reddit": "Reddit", "hn": "Hacker News", "youtube": "YouTube", "gnews": "Google News"}
 PRIMARY_METRIC = {"reddit": "upvotes", "hn": "upvotes", "youtube": "views", "gnews": None}
+METRIC_LABEL = {"reddit": "upvotes", "hn": "points", "youtube": "views", "gnews": "none"}
+CLUSTER_LABEL = {}  # filled from config.json
 QUESTION_SOURCES = {"reddit", "hn"}
+MOMENTUM_SOURCES = {"reddit", "hn", "youtube"}
+GENERIC = set("""
+say says said tell tells told want wants wanted announce announces announced report reports reported
+reveal reveals unveil unveils launch launches plan plans warn warns call calls join joins add adds
+open opens go goes come comes give gives keep keeps take takes make makes made making look looks
+start starts set sets show shows shown according amid ahead across inside behind back next top big
+bigger biggest major key latest recent five four three two ten first second last state states
+company companies business businesses firm firms industry industries market markets world global
+software work working internal scale data tool tools research system systems revenue deal deals
+million billion trillion percent study survey team teams user users customer customers leader leaders
+life part case end side lot level role move moves push pushes bring brings boost boosts drive drives
+need needs help helps getting really actually way ways thing things kind sort better best worse
+""".split())
 
 STOPWORDS = set("""
 a about above after again against all am an and any are aren't as at be because been before being
@@ -89,15 +114,52 @@ def chunks(title: str):
             yield cur
 
 
+NO_FOLD = {"saas", "paas", "iaas", "aws", "news", "ios", "macos", "windows", "series", "analytics",
+           "sales", "ops", "devops", "mlops", "llmops", "physics", "ethics", "always", "perhaps", "has"}
+
+
+def singular(tok: str) -> str:
+    """Crude plural folding for topic keys: agents -> agent, LLMs -> llm, companies -> company."""
+    if tok in NO_FOLD:
+        return tok
+    if len(tok) > 4 and tok.endswith("ies"):
+        return tok[:-3] + "y"
+    if len(tok) > 3 and tok.endswith("s") and not tok.endswith(("ss", "us", "is")):
+        return tok[:-1]
+    return tok
+
+
 class Analyzer:
     def __init__(self, raw: dict, config: dict):
         self.as_of = parse_ts(raw["fetched_at"])
         self.items = raw["items"]
         self.domain_stop = set(config.get("domain_stopwords", []))
         self.windows = config.get("window_days", [7, 14, 30])
+        self.topic_terms = {singular(t.lower()) for t in config.get("topic_terms", [])}
+        self._caps = defaultdict(lambda: [0, 0, False])  # capitalised, lowercase, mixed/digit
         for it in self.items:
             it["_ts"] = parse_ts(it["published_at"])
             it["_phrases"], it["_forms"] = self._phrases(it["title"])
+            self._observe_case(it["title"])
+
+    def _observe_case(self, title):
+        words = re.findall(r"[A-Za-z0-9][A-Za-z0-9.+#'-]*", title)
+        long_words = [w for w in words if len(w) > 3]
+        titlecase = long_words and sum(w[0].isupper() for w in long_words) / len(long_words) > 0.6
+        for i, w in enumerate(words):
+            key = singular(w.lower().strip(".'"))
+            rec = self._caps[key]
+            if any(c.isdigit() for c in w) or any(c.isupper() for c in w[1:]):
+                rec[2] = True
+            if titlecase or i == 0:
+                continue
+            rec[0 if w[0].isupper() else 1] += 1
+
+    def unigram_ok(self, key):
+        if key in self.topic_terms:
+            return True
+        cap, low, mixed = self._caps.get(key, (0, 0, False))
+        return mixed or (cap + low > 0 and cap / (cap + low) >= 0.6)
 
     def _phrases(self, title: str):
         phrases, forms = set(), {}
@@ -106,13 +168,14 @@ class Analyzer:
                 for i in range(len(ch) - n + 1):
                     gram = ch[i:i + n]
                     toks = [t for t, _ in gram]
-                    if toks[0] in self.domain_stop or toks[-1] in self.domain_stop:
+                    stop = self.domain_stop | GENERIC
+                    if toks[0] in stop or toks[-1] in stop:
                         continue
-                    if all(t in self.domain_stop or t.isdigit() for t in toks):
+                    if all(t in stop or t.isdigit() for t in toks):
                         continue
                     if n == 1 and (len(toks[0]) < 3 or toks[0].isdigit()):
                         continue
-                    key = " ".join(toks)
+                    key = " ".join(singular(t) for t in toks)
                     phrases.add(key)
                     forms[key] = " ".join(o for _, o in gram)
         return phrases, forms
@@ -162,7 +225,8 @@ class Analyzer:
             for p in it["_phrases"]:
                 docs[p].append(it)
                 form_counts[p][it["_forms"][p]] += 1
-        cands = {p: d for p, d in docs.items() if len(d) >= MIN_MENTIONS}
+        cands = {p: d for p, d in docs.items() if len(d) >= MIN_MENTIONS
+                 and (" " in p or self.unigram_ok(p))}
         # drop a phrase when a longer phrase containing it covers >= 80% of its posts
         keep = dict(cands)
         for p in sorted(cands, key=lambda x: -len(x.split())):
@@ -182,8 +246,9 @@ class Analyzer:
             e = sum(pct[it["uid"]] or 0 for it in d)
             with_metric = sum(1 for it in d if pct[it["uid"]] is not None)
             srcs = sorted({it["source"] for it in d})
-            recent = sum(1 for it in d if it["_ts"] >= mid)
-            earlier = m - recent
+            mom = [it for it in d if it["source"] in MOMENTUM_SOURCES]
+            recent = sum(1 for it in mom if it["_ts"] >= mid)
+            earlier = len(mom) - recent
             ratio = (recent + 1) / (earlier + 1)
             rows.append({
                 "topic": form_counts[p].most_common(1)[0][0], "key": p,
@@ -191,7 +256,7 @@ class Analyzer:
                 "metric_coverage": round(with_metric / m, 3),
                 "breadth": len(srcs), "sources": ", ".join(SOURCE_LABEL[s] for s in srcs),
                 "recent": recent, "earlier": earlier, "momentum": round(ratio, 3),
-                "clusters": ", ".join(sorted({c for it in d for c in it["clusters"]})),
+                "clusters": labels({c for it in d for c in it["clusters"]}),
                 "_docs": d,
             })
         if not rows:
@@ -203,7 +268,8 @@ class Analyzer:
                 "mentions": r["mentions"] / max_m,
                 "engagement": r["engagement"] / max_e,
                 "breadth": (r["breadth"] - 1) / (sources_with_data - 1) if sources_with_data > 1 else 0,
-                "momentum": min(max(math.log2(r["momentum"]) / 2, 0), 1),
+                "momentum": min(max(math.log2(r["momentum"]) / 2, 0), 1)
+                * min(1, (r["recent"] + r["earlier"]) / 10),
             }
             for k, v in parts.items():
                 r[f"{k}_part"] = round(100 * WEIGHTS[k] * v, 2)
@@ -225,7 +291,7 @@ class Analyzer:
             "window": days, "key": key, "n": i, "source": SOURCE_LABEL[it["source"]],
             "community": it.get("community"), "title": it["title"], "url": it["url"],
             "published_at": it["published_at"],
-            "metric": metric or "none",
+            "metric": METRIC_LABEL[it["source"]],
             "metric_value": None if metric is None else it["metrics"].get(metric),
             "comments": it["metrics"].get("comments"),
             "engagement_pct": pct.get(it["uid"]),
@@ -279,7 +345,7 @@ class Analyzer:
                 "communities": ", ".join(sorted({i.get("community") or "" for i in its}))[:200],
                 "latest_at": max(i["published_at"] for i in its),
                 "first_at": min(i["published_at"] for i in its),
-                "clusters": ", ".join(sorted({c for i in its for c in i["clusters"]})),
+                "clusters": labels({c for i in its for c in i["clusters"]}),
                 "_items": its,
             })
         rows.sort(key=lambda r: (-r["times_asked"], -r["engagement"]))
@@ -291,6 +357,19 @@ class Analyzer:
         return rows, evidence
 
 
+def labels(ids):
+    return ", ".join(sorted(CLUSTER_LABEL.get(c, c) for c in ids))
+
+
+def compact_error(err):
+    """'HTTP 403: {...json...}' -> 'HTTP 403: Permission denied on the service.' (bodies may be cut off)."""
+    if not err:
+        return None
+    m = re.search(r'"message"\s*:\s*"([^"]+)"', err)
+    head = err.split(": {", 1)[0]
+    return f"{head}: {m.group(1)}" if m else " ".join(err.split())[:240]
+
+
 def flat_items(items):
     out = []
     for it in items:
@@ -298,7 +377,7 @@ def flat_items(items):
         out.append({
             "source": SOURCE_LABEL[it["source"]], "community": it.get("community"),
             "title": it["title"], "url": it["url"], "external_url": it.get("external_url"),
-            "published_at": it["published_at"], "clusters": ", ".join(it["clusters"]),
+            "published_at": it["published_at"], "clusters": labels(it["clusters"]),
             "upvotes": m.get("upvotes"), "comments": m.get("comments"),
             "views": m.get("views"), "likes": m.get("likes"),
         })
@@ -316,9 +395,11 @@ def source_summary(raw, log):
         rows.append({
             "source": label, "requests_ok": sum(1 for r in reqs if r["status"] == "ok"),
             "requests_failed": len(errors), "posts": len(its),
-            "ranking_metric": metric or "none (missing for every post)",
+            "status": "failed" if reqs and not its and errors else ("partial" if errors else "ok"),
+            "ranking_metric": METRIC_LABEL[s] if metric else "none (missing for every post)",
             "metric_coverage": round(with_metric / len(its), 3) if its else None,
-            "first_error": errors[0][:240] if errors else None,
+            "first_error": compact_error(errors[0]) if errors else None,
+            "fetched_at": raw["fetched_at"],
         })
     return rows
 
@@ -327,6 +408,7 @@ def main():
     raw = json.loads((RAW / "items.json").read_text())
     log = json.loads((RAW / "fetch_log.json").read_text())
     cfg = json.loads((HERE / "config.json").read_text())
+    CLUSTER_LABEL.update({k: v["label"] for k, v in cfg["clusters"].items()})
     a = Analyzer(raw, cfg)
     topics, t_ev, questions, q_ev = [], [], [], []
     for w in a.windows:
