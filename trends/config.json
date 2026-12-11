@@ -30,6 +30,10 @@
       "gnews_queries": [
         "artificial intelligence",
         "OpenAI OR Anthropic OR \"Google Gemini\""
+      ],
+      "instagram_hashtags": [
+        "chatgpt",
+        "aitools"
       ]
     },
     "saas": {
@@ -49,6 +53,10 @@
       ],
       "gnews_queries": [
         "SaaS software"
+      ],
+      "instagram_hashtags": [
+        "saas",
+        "saasstartup"
       ]
     },
     "ai_at_work": {
@@ -73,6 +81,10 @@
       "gnews_queries": [
         "AI adoption workplace",
         "AI training employees"
+      ],
+      "instagram_hashtags": [
+        "aiforbusiness",
+        "futureofwork"
       ]
     },
     "automation": {
@@ -96,6 +108,12 @@
       ],
       "gnews_queries": [
         "business automation AI agents"
+      ],
+      "instagram_hashtags": [
+        "automation",
+        "businessautomation",
+        "aiautomation",
+        "n8n"
       ]
     }
   },
@@ -231,5 +249,6 @@
     "b2b",
     "onboarding",
     "customer support"
-  ]
+  ],
+  "instagram_note": "Hashtags chosen by hand as widely used niche tags; the Instagram API gives no hashtag popularity figures. Meta allows 30 unique hashtags per 7 days."
 }

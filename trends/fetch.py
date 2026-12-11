@@ -5,6 +5,9 @@ Sources
   hn       Hacker News via the official Algolia search API
   youtube  YouTube Data API v3 (search.list + videos.list)
   gnews    Google News RSS search feed (no engagement metrics: all marked missing)
+  instagram Instagram Graph API hashtag search (top + recent media; likes/comments
+           may be hidden, then marked missing). Needs a Meta access token with
+           Instagram Public Content Access, linked to an Instagram Business account.
 
 Writes data/raw/items.json (one record per post) and data/raw/fetch_log.json
 (one row per request: ok or the exact error). Nothing is invented: a metric the
@@ -300,6 +303,75 @@ class Fetcher:
                 n += 1
             self._record("gnews", cluster, q, endpoint, "ok", n)
 
+    # ---------- instagram ----------
+    GRAPH = "https://graph.facebook.com/v21.0"
+
+    def _ig_get(self, path: str, params: dict) -> dict:
+        token = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "proxy-injected")
+        q = urllib.parse.urlencode(params)
+        return self._json(f"{self.GRAPH}{path}?{q}", headers={"Authorization": f"Bearer {token}"})
+
+    def _ig_user(self) -> str | None:
+        if hasattr(self, "_ig_user_id"):
+            return self._ig_user_id
+        self._ig_user_id, self._ig_error = os.environ.get("INSTAGRAM_USER_ID"), None
+        if not self._ig_user_id:
+            try:
+                d = self._ig_get("/me/accounts", {"fields": "name,instagram_business_account"})
+                ids = [a["instagram_business_account"]["id"] for a in d.get("data", [])
+                       if a.get("instagram_business_account")]
+                self._ig_user_id = ids[0] if ids else None
+                if not ids:
+                    self._ig_error = "no Instagram Business account linked to the token's Facebook Pages"
+            except RuntimeError as e:
+                self._ig_error = str(e)
+        return self._ig_user_id
+
+    def instagram(self, cluster: str, spec: dict):
+        for tag in spec.get("instagram_hashtags", []):
+            endpoint = f"{self.GRAPH}/ig_hashtag_search?q={tag}"
+            uid = self._ig_user()
+            if not uid:
+                self._record("instagram", cluster, f"#{tag}", endpoint, "error", error=self._ig_error)
+                continue
+            try:
+                hid = self._ig_get("/ig_hashtag_search", {"user_id": uid, "q": tag})["data"][0]["id"]
+            except (RuntimeError, KeyError, IndexError) as e:
+                self._record("instagram", cluster, f"#{tag}", endpoint, "error", error=str(e))
+                continue
+            fields = "id,caption,media_type,permalink,timestamp,like_count,comments_count"
+            for edge in ("top_media", "recent_media"):
+                ep = f"{self.GRAPH}/{hid}/{edge} (#{tag})"
+                try:
+                    d = self._ig_get(f"/{hid}/{edge}", {"user_id": uid, "fields": fields, "limit": 50})
+                except RuntimeError as e:
+                    self._record("instagram", cluster, f"#{tag} {edge}", ep, "error", error=str(e))
+                    continue
+                n = 0
+                for m in d.get("data", []):
+                    if not m.get("timestamp") or not m.get("permalink"):
+                        continue
+                    created = datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
+                    if not self._in_window(created):
+                        continue
+                    caption = (m.get("caption") or "").strip()
+                    first = caption.splitlines()[0] if caption else ""
+                    self._add({
+                        "uid": f"instagram:{m['id']}",
+                        "source": "instagram",
+                        "title": (first[:140] + ("…" if len(first) > 140 else "")) or "(no caption)",
+                        "text": caption[:500],
+                        "url": m["permalink"],
+                        "external_url": None,
+                        "published_at": iso(created),
+                        "author": None,
+                        "community": f"#{tag}",
+                        "metrics": {"upvotes": None, "comments": m.get("comments_count"),
+                                    "views": None, "likes": m.get("like_count")},
+                    }, cluster, f"#{tag} {edge}")
+                    n += 1
+                self._record("instagram", cluster, f"#{tag} {edge}", ep, "ok", n)
+
     def run(self, sources: list[str]):
         for cluster, spec in self.cfg["clusters"].items():
             for s in sources:
@@ -307,7 +379,7 @@ class Fetcher:
 
 
 def main(argv: list[str]) -> int:
-    sources = argv[1:] or ["reddit", "hn", "youtube", "gnews"]
+    sources = argv[1:] or ["reddit", "hn", "youtube", "gnews"]  # instagram: opt-in (`python3 fetch.py instagram`)
     cfg = json.loads((HERE / "config.json").read_text())
     f = Fetcher(cfg)
     f.run(sources)

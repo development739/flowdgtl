@@ -25,6 +25,7 @@ Sources, subreddits and search queries live in `config.json`.
 | Hacker News | Official Algolia API | points (+ comments) | No key. Host: `hn.algolia.com` |
 | YouTube | Data API v3 | views (+ likes, comments) | Needs an API key. Likes or comments hidden by the creator are marked missing |
 | Google News | RSS search feed | none | Headlines and dates only: engagement is missing for every item |
+| Instagram (opt-in) | Instagram Graph API hashtag search | likes (+ comments) | Not in the default run. Needs a Meta access token with Instagram Public Content Access (app review). Run with `python3 fetch.py instagram`. Hashtags in `config.json` are hand-picked, not measured |
 
 Credentials: in a Claude Code cloud session, the network proxy injects the saved secrets. To run locally, set
 `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `YOUTUBE_API_KEY`.
