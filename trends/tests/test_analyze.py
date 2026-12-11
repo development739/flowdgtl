@@ -19,18 +19,18 @@ def item(uid, source, title, day, upvotes=None, views=None, comments=None):
 
 
 RAW = {"fetched_at": "2026-01-30T12:00:00Z", "window_start": "2025-12-31T12:00:00Z", "items": [
-    item("r1", "reddit", "n8n workflow for invoice processing", 29, upvotes=500, comments=40),
-    item("r2", "reddit", "My n8n workflow keeps failing?", 28, upvotes=50, comments=12),
-    item("r3", "reddit", "How do I start with n8n workflow automation?", 27, upvotes=5, comments=3),
+    item("r1", "hn", "n8n workflow for invoice processing", 29, upvotes=500, comments=40),
+    item("r2", "hn", "My n8n workflow keeps failing?", 28, upvotes=50, comments=12),
+    item("r3", "hn", "How do I start with n8n workflow automation?", 27, upvotes=5, comments=3),
     item("h1", "hn", "Show HN: open source n8n workflow templates", 26, upvotes=120, comments=30),
     item("g1", "gnews", "Startup raises $20M for n8n workflow tools", 10),
     item("y1", "youtube", "Zapier vs Make in 2026", 5, views=10000),
-    item("r4", "reddit", "Zapier vs Make for a small agency?", 4, upvotes=20),
-    item("r5", "reddit", "Moving from Zapier vs Make pricing", 3, upvotes=10),
-    item("r7", "reddit", "Startups keep cutting costs", 2, upvotes=3),
-    item("r8", "reddit", "Tips for cutting costs in ops", 2, upvotes=4),
+    item("r4", "hn", "Zapier vs Make for a small agency?", 4, upvotes=20),
+    item("r5", "hn", "Moving from Zapier vs Make pricing", 3, upvotes=10),
+    item("r7", "hn", "Startups keep cutting costs", 2, upvotes=3),
+    item("r8", "hn", "Tips for cutting costs in ops", 2, upvotes=4),
     item("r9", "hn", "Cutting costs with local models", 2, upvotes=9),
-    item("r6", "reddit", "How do I start with n8n workflow?", 29, upvotes=8),
+    item("r6", "hn", "How do I start with n8n workflow?", 29, upvotes=8),
     item("s1", "stackexchange", "n8n webhook node returns 404 behind nginx", 20, views=150),
 ]}
 
@@ -87,3 +87,20 @@ class AnalyzeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResearchTest(unittest.TestCase):
+    def test_research_is_listed_but_never_scored(self):
+        raw = json.loads(json.dumps(RAW))
+        for n, t in enumerate(["n8n workflow survey: 40% of firms automate", "n8n workflow report",
+                               "n8n workflow outlook", "Senior Manager, n8n workflow - Sydney"]):
+            raw["items"].append(item(f"x{n}", "research", t, 29))
+        a = analyze.Analyzer(raw, CFG)
+        rows, ev = a.topics(30)
+        top = next(r for r in rows if r["key"] == "n8n workflow")
+        self.assertEqual(top["mentions"], 6)                     # unchanged by research rows
+        self.assertNotIn("Research publishers", top["sources"])
+        res = a.research(30)
+        self.assertEqual(len(res), 3)                            # job ad filtered out
+        self.assertEqual(sum(r["has_figure"] for r in res), 1)   # "40%"
+        self.assertTrue(all(r["metric"] == "none (missing)" for r in res))

@@ -10,8 +10,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOURCE_LABEL = {"reddit": "Reddit", "hn": "Hacker News", "youtube": "YouTube", "gnews": "Google News",
-                "stackexchange": "Stack Exchange", "instagram": "Instagram"}
+from analyze import METRIC_LABEL, PRIMARY_METRIC, SOURCE_LABEL
 
 
 def norm(s):
@@ -37,10 +36,8 @@ def main():
                     missing.append(f"{sug['id']}: {title}")
                     continue
                 it = min(hits, key=lambda i: i["published_at"])
-                metric = {"reddit": "upvotes", "hn": "upvotes", "youtube": "views", "stackexchange": "views",
-                          "instagram": "likes"}.get(it["source"])
-                label = {"reddit": "upvotes", "hn": "points", "youtube": "views", "stackexchange": "views",
-                         "instagram": "likes"}.get(it["source"], "none")
+                metric = PRIMARY_METRIC[it["source"]]
+                label = METRIC_LABEL[it["source"]]
                 ev.append({
                     "id": sug["id"], "n": n, "source": SOURCE_LABEL[it["source"]],
                     "community": it.get("community"), "title": it["title"], "url": it["url"],

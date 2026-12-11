@@ -15,6 +15,7 @@
   .tr-seg button:focus-visible, .tr-topic-btn:focus-visible, .tr a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .tr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
   .tr h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tr > * { min-width: 0; }
   .tr-section > p { margin: 0 0 var(--cds-gap-md); max-width: 72ch; line-height: 1.5; }
   .tr-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
   .tr-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); min-height: 96px; }
@@ -61,6 +62,12 @@
   .tr-method { line-height: 1.55; max-width: 76ch; }
   .tr-method code { font-size: 0.92em; }
   .tr-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .tr-rs-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+  .tr-rs-tools label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .tr-rs td a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; }
+  .tr-rs td a:hover { text-decoration-color: currentColor; }
+  .tr-rs td.d { white-space: nowrap; }
+  .tr-rs-more { margin-top: var(--cds-gap-sm); }
   @media print { .tr details { display: block; } .tr details > * { display: block; } .tr-seg { display: none; } .tr-tip { display: none; } }
 </style>
 
@@ -80,7 +87,7 @@
 
   <section class="tr-section" id="sources-health">
     <h2>What loaded on this run</h2>
-    <p class="tr-muted tr-small">A source that failed adds nothing to the ranking. A source without engagement numbers still counts toward mentions, but its posts are marked as missing a metric. YouTube searches are sorted by views and drop entertainment, music, sports, gaming and comedy videos, but a few unrelated videos can still slip in.</p>
+    <p class="tr-muted tr-small">A source that failed adds nothing to the ranking. A source without engagement numbers still counts toward mentions, but its posts are marked as missing a metric. Google News is searched twice: the US edition and the Australian edition (buyer-language searches such as “AI training staff” and “Copilot rollout”). Research publishers are listed further down and are not part of the ranking. YouTube searches are sorted by views and drop entertainment, music, sports, gaming and comedy videos, but a few unrelated videos can still slip in.</p>
     <div class="tr-sources" data-draw="sources" data-source="sources"></div>
   </section>
 
@@ -125,6 +132,22 @@
     <ul class="tr-qs" data-draw="questions" data-source="questions question_evidence"></ul>
   </section>
 
+  <section class="tr-section" id="research" data-embeddable>
+    <h2>Research and data points</h2>
+    <p>Headlines from research publishers in the window, newest first, as candidate sourced data points for ads. McKinsey and Microsoft Source come from their own RSS feeds. The others (Gartner, PwC, Deloitte, KPMG, Accenture, BCG, OECD, World Economic Forum, CSIRO, Jobs and Skills Australia) block RSS or have none, so their headlines come from Google News searches limited to the publisher's site. Only AI-related headlines are kept, and job ads and events are filtered out. These headlines are not used in the topic scores and have no engagement data. Only headlines were read: open the report and check the figure before you quote it.</p>
+    <div class="tr-rs-tools">
+      <label><input type="checkbox" id="rs-fig"> Only headlines that state a figure</label>
+      <span class="tr-muted" data-draw="research-count"></span>
+    </div>
+    <div class="tr-tablewrap">
+      <table class="tr-rs" data-source="research" data-row-key="window,key">
+        <thead><tr><th data-field="published_at">Date</th><th data-field="publisher">Publisher</th><th data-field="title">Headline</th><th data-field="via">Fetched via</th><th>Engagement</th></tr></thead>
+        <tbody data-draw="research"></tbody>
+      </table>
+    </div>
+    <button type="button" class="tr-rs-more tr-small" id="rs-more" hidden>Show all</button>
+  </section>
+
   <section class="tr-section" id="ideas" data-embeddable>
     <h2>Hooks and carousel angles</h2>
     <p>Suggestions written by Claude from this run's 30-day results. They don't change with the window above. Only headlines, video titles and metrics were read, so open each source before you post.</p>
@@ -142,22 +165,24 @@
       <ul>
         <li><b>Mentions</b>: posts in the window whose title contains the topic.</li>
         <li><b>Engagement</b>: each post's percentile against other posts from the same source (Hacker News points, YouTube and Stack Exchange views), added up. Percentiles let different sources be compared. A post with no metric adds 0; Google News has no engagement data, so every Google News post is marked missing.</li>
-        <li><b>Source breadth</b>: how many of the sources that loaded mention the topic.</li>
-        <li><b>Momentum</b>: posts in the newer half of the window against the older half, scaled down when fewer than 10 posts are behind it. Google News is left out because its feed returns only the newest 100 items per search.</li>
+        <li><b>Source breadth</b>: how many of the sources that loaded mention the topic. The US and Australian Google News editions count as two sources.</li>
+        <li><b>Momentum</b>: posts in the newer half of the window against the older half, scaled down when fewer than 10 posts are behind it. Both Google News editions are left out because their feeds return only the newest 100 items per search.</li>
       </ul>
       <p><b>Questions</b> are every Stack Exchange post plus Hacker News titles phrased as questions. They are grouped when two titles share at least two key words and enough of their words overall.</p>
+      <p><b>Research and data points</b> are listed separately and never scored. A headline is flagged as stating a figure when it contains a percentage, an amount of money, a count such as “1 in 4” or a number of organisations or workers. Years don't count.</p>
       <p><b>Nothing is estimated.</b> A number a source doesn't return is shown as missing, never filled in. The code and settings that produced each file are attached to it under Sources.</p>
     </div>
   </details>
 </div>
 
 <script>
-  window.TR = window.TR || { w: 30, topic: null };
-  const DRAWS = ['win', 'lead-topic', 'lead-score', 'lead-mentions', 'lede-gap', 'chart', 'sel-topic', 'sel-line', 'evidence', 'topic-rows', 'questions', 'q-note'];
+  window.TR = window.TR || { w: 30, topic: null, fig: false, all: false };
+  const DRAWS = ['win', 'lead-topic', 'lead-score', 'lead-mentions', 'lede-gap', 'chart', 'sel-topic', 'sel-line', 'evidence', 'topic-rows', 'questions', 'q-note', 'research', 'research-count'];
   document.querySelectorAll('.tr-seg button[data-w]').forEach((b) => {
     b.addEventListener('click', () => {
       TR.w = +b.dataset.w;
       TR.topic = null;
+      TR.all = false;
       document.querySelectorAll('.tr-seg button[data-w]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.w === TR.w)));
       DRAWS.forEach((n) => dash.draw(n));
     });
@@ -375,6 +400,48 @@
       }
       const n = el('div', { class: 'tr-q-n', 'aria-label': 'asked ' + q.times_asked + (q.times_asked === 1 ? ' time' : ' times') }, document.createTextNode('×' + q.times_asked), el('small', { text: q.times_asked === 1 ? 'once' : 'times' }));
       return el('li', { class: 'tr-q' }, n, body);
+    }));
+  });
+</script>
+
+<script>
+  const { el, fmtDate, parseTs, safeUrl, enc, fmtInt } = window.TRH;
+  const RS_LIMIT = 40;
+  function researchRows() {
+    const d = dash.data('research');
+    if (d.status !== 'ok') return [];
+    return d.data.filter((r) => +r.window === TR.w && (!TR.fig || r.has_figure === true || r.has_figure === 'true'))
+      .sort((a, b) => (a.published_at < b.published_at ? 1 : a.published_at > b.published_at ? -1 : 0));
+  }
+  const fig = document.getElementById('rs-fig');
+  fig.checked = !!TR.fig;
+  fig.addEventListener('change', () => { TR.fig = fig.checked; TR.all = false; dash.draw('research'); dash.draw('research-count'); });
+  const more = document.getElementById('rs-more');
+  more.addEventListener('click', () => { TR.all = true; dash.draw('research'); dash.draw('research-count'); });
+  dash.draw('research-count', (n) => {
+    const d = dash.data('research');
+    if (d.status !== 'ok') { n.textContent = ''; return; }
+    const rows = researchRows();
+    const pubs = new Set(rows.map((r) => r.publisher)).size;
+    const shown = TR.all ? rows.length : Math.min(rows.length, RS_LIMIT);
+    n.textContent = fmtInt(rows.length) + ' headlines from ' + pubs + ' publishers in the last ' + TR.w + ' days' + (shown < rows.length ? ' · showing the newest ' + shown : '');
+  });
+  dash.draw('research', (tbody) => {
+    const d = dash.data('research');
+    if (d.status === 'error') { tbody.replaceChildren(el('tr', {}, el('td', { colspan: '5', class: 'tr-error', text: "Research headlines couldn't load." }))); more.hidden = true; return; }
+    if (d.status !== 'ok') { tbody.replaceChildren(); more.hidden = true; return; }
+    const rows = researchRows();
+    more.hidden = TR.all || rows.length <= RS_LIMIT;
+    if (!rows.length) { tbody.replaceChildren(el('tr', {}, el('td', { colspan: '5', class: 'tr-muted', text: 'No research headlines in this window.' }))); return; }
+    tbody.replaceChildren(...(TR.all ? rows : rows.slice(0, RS_LIMIT)).map((r) => {
+      const url = safeUrl(r.url);
+      const head = url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: r.title }) : el('span', { text: r.title });
+      return el('tr', { 'data-key': enc(r.window) + ',' + enc(r.key) },
+        el('td', { class: 'd', text: r.published_at ? fmtDate(parseTs(r.published_at)) : 'date missing' }),
+        el('td', { text: r.publisher || 'publisher missing' }),
+        el('td', {}, head, (r.has_figure === true || r.has_figure === 'true') ? el('span', { class: 'tr-pill tr-ok', style: 'margin-left:6px', text: 'figure' }) : null),
+        el('td', { class: 'tr-muted', text: r.via || '—' }),
+        el('td', {}, el('span', { class: 'tr-missing', text: 'missing' })));
     }));
   });
 </script>

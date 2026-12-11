@@ -5,6 +5,7 @@ Run after fetch.py. Writes flat JSON row files to data/out/ for the dashboard:
   topic_evidence.json    the posts behind each topic, with links and dates
   questions.json         one row per (window, recurring question)
   question_evidence.json the posts behind each question, with links and dates
+  research.json          one row per (window, research headline): publisher, date, link
   items.json             every post, metrics null where the source gave none
   sources.json           per source: requests ok/failed, posts, metric coverage
   fetch_log.json         every request with its status or exact error
@@ -21,13 +22,13 @@ SCORING (per window of 7, 14 or 30 days, ending at fetch time)
 
   mentions   M  posts in the window whose title contains the phrase
   engagement E  sum of each post's engagement percentile within its own source
-                (Reddit/HN: upvotes, YouTube and Stack Exchange: views, Instagram: likes). Percentiles make sources
+                (HN: points, YouTube and Stack Exchange: views, Instagram: likes). Percentiles make sources
                 comparable. Posts without a metric (all Google News) add 0 and
                 lower the topic's metric_coverage, which the dashboard shows.
   breadth    B  distinct sources mentioning the phrase
   momentum   R  (posts in newer half of window + 1) / (posts in older half + 1),
-                counted on Reddit, HN, YouTube and Stack Exchange only: Google News (newest 100 per
-                query) and Instagram (top/recent hashtag media) are recency-biased samples.
+                counted on HN, YouTube and Stack Exchange only: Google News US and AU (newest 100
+                per query) and Instagram (top/recent hashtag media) are recency-biased samples.
 
   score = 100 * (0.40 * M/max(M) + 0.30 * E/max(E)
                  + 0.15 * (B-1)/(sources_with_data-1)
@@ -35,10 +36,16 @@ SCORING (per window of 7, 14 or 30 days, ending at fetch time)
   The last factor keeps 3-vs-0 post counts from looking like a surge.
 
 QUESTIONS
-  Every Stack Exchange post, plus Reddit and HN titles that contain "?" or open
+  Every Stack Exchange post, plus HN titles that contain "?" or open
   with a question word. Titles are
   grouped when they share >= 2 content words and token Jaccard >= 0.34. Groups
   rank by times asked, then summed engagement percentile.
+
+RESEARCH
+  Headlines from research publishers (see config.json "research"). They are
+  listed with publisher, date, link and how they were fetched, as candidate
+  data points for ads. They are NOT used in topics, questions or scores, and
+  carry no engagement metric (shown as missing).
 """
 
 from __future__ import annotations
@@ -50,6 +57,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from fetch import JOB_RE
+
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "data" / "raw"
 OUT = HERE / "data" / "out"
@@ -59,16 +68,21 @@ TOP_TOPICS = 40
 TOP_QUESTIONS = 30
 EVIDENCE_PER_ROW = 8
 WEIGHTS = {"mentions": 0.40, "engagement": 0.30, "breadth": 0.15, "momentum": 0.15}
-SOURCE_LABEL = {"reddit": "Reddit", "hn": "Hacker News", "youtube": "YouTube", "gnews": "Google News",
-                "stackexchange": "Stack Exchange", "instagram": "Instagram"}
-PRIMARY_METRIC = {"reddit": "upvotes", "hn": "upvotes", "youtube": "views", "gnews": None,
-                  "stackexchange": "views", "instagram": "likes"}
-METRIC_LABEL = {"reddit": "upvotes", "hn": "points", "youtube": "views", "gnews": "none",
-                "stackexchange": "views", "instagram": "likes"}
+SOURCE_LABEL = {"hn": "Hacker News", "youtube": "YouTube", "gnews": "Google News",
+                "gnews_au": "Google News AU", "stackexchange": "Stack Exchange", "instagram": "Instagram",
+                "research": "Research publishers"}
+PRIMARY_METRIC = {"hn": "upvotes", "youtube": "views", "gnews": None, "gnews_au": None,
+                  "stackexchange": "views", "instagram": "likes", "research": None}
+METRIC_LABEL = {"hn": "points", "youtube": "views", "gnews": "none", "gnews_au": "none",
+                "stackexchange": "views", "instagram": "likes", "research": "none"}
 CLUSTER_LABEL = {}  # filled from config.json
-QUESTION_SOURCES = {"reddit", "hn", "stackexchange"}
+QUESTION_SOURCES = {"hn", "stackexchange"}
 ALWAYS_QUESTIONS = {"stackexchange"}  # every Stack Exchange post is a question
-MOMENTUM_SOURCES = {"reddit", "hn", "youtube", "stackexchange"}
+MOMENTUM_SOURCES = {"hn", "youtube", "stackexchange"}
+NOT_SCORED = {"research"}
+FIGURE_RE = re.compile(r"\d+(\.\d+)?\s?(%|percent|per cent|x\b|-fold|in \d+|million|billion|trillion)"
+                       r"|[$€£]\s?\d|\b\d{1,3}(,\d{3})+\b|\b(?!20[0-3]\d\b)\d{2,}\s+(of|organi[sz]ations|"
+                       r"companies|employees|workers|jobs|leaders|executives|CEOs|firms)\b", re.I)  # listed on the dashboard, never ranked
 GENERIC = set("""
 say says said tell tells told want wants wanted announce announces announced report reports reported
 reveal reveals unveil unveils launch launches plan plans warn warns call calls join joins add adds
@@ -137,7 +151,11 @@ def singular(tok: str) -> str:
 class Analyzer:
     def __init__(self, raw: dict, config: dict):
         self.as_of = parse_ts(raw["fetched_at"])
-        self.items = raw["items"]
+        self.items = [it for it in raw["items"] if it["source"] not in NOT_SCORED]
+        rc = config.get("research", {})
+        self.research_items = [it for it in raw["items"] if it["source"] == "research"
+                               and not any(x in it["title"].lower() for x in rc.get("exclude", []))
+                               and not JOB_RE.search(it["title"])]  # same filter as fetch.py, re-applied
         self.domain_stop = set(config.get("domain_stopwords", []))
         self.windows = config.get("window_days", [7, 14, 30])
         self.topic_terms = {singular(t.lower()) for t in config.get("topic_terms", [])}
@@ -362,6 +380,26 @@ class Analyzer:
                 evidence.append(self.evidence_row(days, r["key"], i, it, pct))
         return rows, evidence
 
+    # ---- research ----
+    def research(self, days):
+        start = self.as_of - timedelta(days=days)
+        rows, seen = [], set()
+        for it in sorted(self.research_items, key=lambda x: x["published_at"], reverse=True):
+            if parse_ts(it["published_at"]) < start:
+                continue
+            norm = re.sub(r"\W+", " ", it["title"].lower()).strip()
+            if norm in seen:
+                continue
+            seen.add(norm)
+            rows.append({
+                "window": days, "key": f"r{len(rows) + 1}", "publisher": it.get("community"),
+                "title": it["title"], "url": it["url"], "published_at": it["published_at"],
+                "via": it.get("via"), "metric": "none (missing)",
+                # headline states a figure (%, $, x-fold or a count), a candidate ad data point
+                "has_figure": bool(FIGURE_RE.search(it["title"])),
+            })
+        return rows
+
 
 def labels(ids):
     return ", ".join(sorted(CLUSTER_LABEL.get(c, c) for c in ids))
@@ -418,8 +456,9 @@ def main():
     cfg = json.loads((HERE / "config.json").read_text())
     CLUSTER_LABEL.update({k: v["label"] for k, v in cfg["clusters"].items()})
     a = Analyzer(raw, cfg)
-    topics, t_ev, questions, q_ev = [], [], [], []
+    topics, t_ev, questions, q_ev, research = [], [], [], [], []
     for w in a.windows:
+        research += a.research(w)
         t, te = a.topics(w)
         q, qe = a.questions(w)
         topics += t
@@ -431,6 +470,7 @@ def main():
     files = {
         "topics.json": topics, "topic_evidence.json": t_ev,
         "questions.json": questions, "question_evidence.json": q_ev,
+        "research.json": research,
         "items.json": flat_items(raw["items"]), "sources.json": source_summary(raw, log),
         "fetch_log.json": log,
     }
@@ -439,7 +479,8 @@ def main():
     (OUT / "meta.json").write_text(json.dumps(meta, indent=1))
     for w in a.windows:
         print(f"{w:>2}d: topics={sum(1 for r in topics if r['window'] == w)} "
-              f"questions={sum(1 for r in questions if r['window'] == w)}")
+              f"questions={sum(1 for r in questions if r['window'] == w)} "
+              f"research={sum(1 for r in research if r['window'] == w)}")
 
 
 if __name__ == "__main__":

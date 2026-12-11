@@ -1,210 +1,233 @@
 {
-  "written_by": "Claude, from the 2026-12-11 runs (headlines, titles and metrics only; articles and videos not read or watched)",
-  "written_for_run": "2026-12-11T16:52:22Z",
-  "hooks": [
-    {
-      "id": "h1",
-      "cluster": "AI at work",
-      "topic": "adoption",
-      "text": "Most teams have AI at work. Very few use it every day.",
-      "why": "Several surveys in the window point to usage being wide but shallow.",
-      "evidence": [
-        "Workplace AI use nearly doubles since 2024, but only one in three employees uses it daily",
-        "AI adoption 'shallow' in workplace amid privacy concerns: OECD",
-        "Ask HN: Where Is the AI Productivity?"
-      ]
-    },
-    {
-      "id": "h2",
-      "cluster": "AI at work",
-      "topic": "adoption",
-      "text": "AI adoption isn't a software problem. It's an org chart problem.",
-      "why": "The highest-scoring adoption post on Hacker News frames it as org design; news coverage points at trust and training.",
-      "evidence": [
-        "AI adoption is an org design problem",
-        "AI Is Everywhere at Work, but Trust and Training Aren",
-        "IT leaders say the digital workplace is critical to AI success, Lenovo research finds"
-      ]
-    },
-    {
-      "id": "h3",
-      "cluster": "Business automation",
-      "topic": "workflow",
-      "text": "Your AI pilot worked. That's not a reason to scale it.",
-      "why": "Counter-take with support in several posts: hidden costs, failed scale-ups, guides on when not to automate.",
-      "evidence": [
-        "AI Adoption Failures: Why Your Successful AI Pilot Is No Reason to Scale",
-        "When not to automate workflows: An enterprise guide",
-        "The Hidden AI Cost: Why Automation Doesn't Always Mean More Value"
-      ]
-    },
-    {
-      "id": "h4",
-      "cluster": "SaaS",
-      "topic": "saas",
-      "text": "SaaS isn't dead. The easy-to-copy kind is.",
-      "why": "Founders are asking whether SaaS is still worth building, while coverage of the 'SaaSpocalypse' names clear winners.",
-      "evidence": [
-        "If SaaS is dead, what's next?",
-        "Ask HN: Is building a SaaS business still worth it?",
-        "The SaaSpocalypse has winners"
-      ]
-    },
-    {
-      "id": "h5",
-      "cluster": "SaaS",
-      "topic": "saas",
-      "text": "Someone cloned a SaaS in 30 minutes. Here's what they couldn't clone.",
-      "why": "Builders are replacing or cloning tools themselves; the angle is what still makes a product defensible.",
-      "evidence": [
-        "I cloned a SaaS in 30 minutes. Here's what that means",
-        "Marketers Are Building Their Own Software. What Does That Mean for the Future of SaaS?",
-        "Show HN: We replaced our time tracking SaaS with a Git repository"
-      ]
-    },
-    {
-      "id": "h6",
-      "cluster": "AI news",
-      "topic": "coding agent",
-      "text": "AI didn't remove the bottleneck in software teams. It moved it to code review.",
-      "why": "One of the most upvoted agent posts of the month, and it applies to any team handing work to AI.",
-      "evidence": [
-        "Harvard researchers find AI coding agents shifted the bottleneck to code review"
-      ]
-    },
-    {
-      "id": "h7",
-      "cluster": "Business automation",
-      "topic": "agent",
-      "text": "Before you hand a task to an AI agent, ask who it actually works for.",
-      "why": "The top agent post of the month (1,038 points) and several news items are about trust and control of agents.",
-      "evidence": [
-        "LLM agents work for their parent companies, not for you",
-        "The trust gap holding back the wider use of AI agents",
-        "United Airlines bans AI agents from booking flights on behalf of travelers"
-      ]
-    },
-    {
-      "id": "h8",
-      "cluster": "AI at work",
-      "topic": "employee",
-      "text": "PwC is putting $100M into training its people on AI, not replacing them.",
-      "why": "Concrete, named example for the reskill-vs-replace debate.",
-      "evidence": [
-        "PwC invests $100 million in AI upskilling to empower employees instead of replacing them",
-        "The Companies Winning with AI Are Betting on Growth, Not Layoffs"
-      ]
-    },
-    {
-      "id": "h9",
-      "cluster": "AI news",
-      "topic": "ipo",
-      "text": "Anthropic's IPO, in four headlines.",
-      "why": "IPO was a top-15 topic over 30 days; a timeline post lets the headlines carry the story.",
-      "evidence": [
-        "Anthropic IPO",
-        "Anthropic’s Nasdaq debut",
-        "Anthropic breaks below $83 IPO price",
-        "Anthropic CEO Dario Amodei and Sister Daniela Sold $561M in Stock During IPO"
-      ]
-    },
-    {
-      "id": "h10",
-      "cluster": "Business automation",
-      "topic": "agents",
-      "text": "Not every workflow needs an AI agent. Some run better with no AI at all.",
-      "why": "Two of the most-viewed automation videos this month question building agents for everything; pairs with the enterprise 'when not to automate' coverage.",
-      "evidence": [
-        "Tokenless automation: Some things are better token-free",
-        "Anthropic's Engineers Stopped Building AI Agents",
-        "When not to automate workflows: An enterprise guide"
-      ]
-    }
-  ],
-  "carousels": [
-    {
-      "id": "c1",
-      "cluster": "AI at work",
-      "topic": "adoption",
-      "title": "Why AI adoption stalls after the pilot",
-      "slides": [
-        "Hook: Most teams have AI. Very few use it every day.",
-        "The gap: usage is wide but shallow (OECD, workplace survey)",
-        "Reason 1: people don't trust it with real work",
-        "Reason 2: nobody trained them on their own workflows",
-        "Reason 3: the workplace around the tool never changed",
-        "The fix is org design, not another tool",
-        "Do this week: pick one workflow and redesign it end to end"
-      ],
-      "evidence": [
-        "AI adoption 'shallow' in workplace amid privacy concerns: OECD",
-        "Workplace AI use nearly doubles since 2024, but only one in three employees uses it daily",
-        "AI Is Everywhere at Work, but Trust and Training Aren",
-        "Lenovo finds 80% of IT leaders see digital workplace as vital to AI success, only 10% have overhauled it",
-        "AI adoption is an org design problem"
-      ]
-    },
-    {
-      "id": "c2",
-      "cluster": "SaaS",
-      "topic": "saas",
-      "title": "The SaaSpocalypse: who's losing, who's winning",
-      "slides": [
-        "Hook: SaaS isn't dead. The easy-to-copy kind is.",
-        "What changed: anyone can now clone a basic tool fast",
-        "Buyers are building their own software",
-        "Who's winning anyway (named in the coverage)",
-        "What still can't be cloned: data, distribution, trust",
-        "Question for founders: is your product a feature or a system?"
-      ],
-      "evidence": [
-        "I cloned a SaaS in 30 minutes. Here's what that means",
-        "Marketers Are Building Their Own Software. What Does That Mean for the Future of SaaS?",
-        "The SaaSpocalypse has winners",
-        "Beyond the SaaSpocalypse: Reinventing Growth in Software",
-        "Ask HN: Is building a SaaS business still worth it?"
-      ]
-    },
-    {
-      "id": "c3",
-      "cluster": "Business automation",
-      "topic": "workflow",
-      "title": "When not to automate a workflow",
-      "slides": [
-        "Hook: Your AI pilot worked. That's not a reason to scale it.",
-        "Sign 1: the work moves downstream (review becomes the bottleneck)",
-        "Sign 2: costs show up after launch, not in the pilot",
-        "Sign 3: nobody owns the exceptions",
-        "A simple test before you automate",
-        "Save this for your next automation review"
-      ],
-      "evidence": [
-        "When not to automate workflows: An enterprise guide",
-        "The Hidden AI Cost: Why Automation Doesn't Always Mean More Value",
-        "AI Adoption Failures: Why Your Successful AI Pilot Is No Reason to Scale",
-        "Harvard researchers find AI coding agents shifted the bottleneck to code review"
-      ]
-    },
-    {
-      "id": "c4",
-      "cluster": "Business automation",
-      "topic": "agent",
-      "title": "Can you trust an AI agent with your business?",
-      "slides": [
-        "Hook: Before you hand a task to an AI agent, ask who it works for.",
-        "Agents follow their maker's incentives",
-        "Some companies are already blocking them",
-        "Your customers may be sending agents to you",
-        "Three guardrails before you deploy one",
-        "Where agents are already earning trust"
-      ],
-      "evidence": [
-        "LLM agents work for their parent companies, not for you",
-        "United Airlines bans AI agents from booking flights on behalf of travelers",
-        "Companies fail to recognize when customers use personal AI agents",
-        "The trust gap holding back the wider use of AI agents",
-        "AI agents ask better questions than KPMG accountants in audit trial"
-      ]
-    }
-  ]
+ "written_by": "Claude, from the 2026-12-11 runs (headlines, titles and metrics only; articles, reports and videos not read or watched)",
+ "written_for_run": "2026-12-11T16:52:22Z",
+ "hooks": [
+  {
+   "id": "h1",
+   "cluster": "AI at work",
+   "topic": "adoption",
+   "text": "Most teams have AI at work. Very few use it every day.",
+   "why": "Several surveys in the window point to usage being wide but shallow.",
+   "evidence": [
+    "Workplace AI use nearly doubles since 2024, but only one in three employees uses it daily",
+    "AI adoption 'shallow' in workplace amid privacy concerns: OECD",
+    "Ask HN: Where Is the AI Productivity?"
+   ]
+  },
+  {
+   "id": "h2",
+   "cluster": "AI at work",
+   "topic": "adoption",
+   "text": "AI adoption isn't a software problem. It's an org chart problem.",
+   "why": "The highest-scoring adoption post on Hacker News frames it as org design; news coverage points at trust and training.",
+   "evidence": [
+    "AI adoption is an org design problem",
+    "AI Is Everywhere at Work, but Trust and Training Aren",
+    "IT leaders say the digital workplace is critical to AI success, Lenovo research finds"
+   ]
+  },
+  {
+   "id": "h3",
+   "cluster": "Business automation",
+   "topic": "workflow",
+   "text": "Your AI pilot worked. That's not a reason to scale it.",
+   "why": "Counter-take with support in several posts: hidden costs, failed scale-ups, guides on when not to automate.",
+   "evidence": [
+    "AI Adoption Failures: Why Your Successful AI Pilot Is No Reason to Scale",
+    "When not to automate workflows: An enterprise guide",
+    "The Hidden AI Cost: Why Automation Doesn't Always Mean More Value"
+   ]
+  },
+  {
+   "id": "h4",
+   "cluster": "SaaS",
+   "topic": "saas",
+   "text": "SaaS isn't dead. The easy-to-copy kind is.",
+   "why": "Founders are asking whether SaaS is still worth building, while coverage of the 'SaaSpocalypse' names clear winners.",
+   "evidence": [
+    "If SaaS is dead, what's next?",
+    "Ask HN: Is building a SaaS business still worth it?",
+    "The SaaSpocalypse has winners"
+   ]
+  },
+  {
+   "id": "h5",
+   "cluster": "SaaS",
+   "topic": "saas",
+   "text": "Someone cloned a SaaS in 30 minutes. Here's what they couldn't clone.",
+   "why": "Builders are replacing or cloning tools themselves; the angle is what still makes a product defensible.",
+   "evidence": [
+    "I cloned a SaaS in 30 minutes. Here's what that means",
+    "Marketers Are Building Their Own Software. What Does That Mean for the Future of SaaS?",
+    "Show HN: We replaced our time tracking SaaS with a Git repository"
+   ]
+  },
+  {
+   "id": "h6",
+   "cluster": "AI news",
+   "topic": "coding agent",
+   "text": "AI didn't remove the bottleneck in software teams. It moved it to code review.",
+   "why": "One of the most upvoted agent posts of the month, and it applies to any team handing work to AI.",
+   "evidence": [
+    "Harvard researchers find AI coding agents shifted the bottleneck to code review"
+   ]
+  },
+  {
+   "id": "h7",
+   "cluster": "Business automation",
+   "topic": "agent",
+   "text": "Before you hand a task to an AI agent, ask who it actually works for.",
+   "why": "The top agent post of the month (1,038 points) and several news items are about trust and control of agents.",
+   "evidence": [
+    "LLM agents work for their parent companies, not for you",
+    "The trust gap holding back the wider use of AI agents",
+    "United Airlines bans AI agents from booking flights on behalf of travelers"
+   ]
+  },
+  {
+   "id": "h8",
+   "cluster": "AI at work",
+   "topic": "employee",
+   "text": "PwC is putting $100M into training its people on AI, not replacing them.",
+   "why": "Concrete, named example for the reskill-vs-replace debate.",
+   "evidence": [
+    "PwC invests $100 million in AI upskilling to empower employees instead of replacing them",
+    "The Companies Winning with AI Are Betting on Growth, Not Layoffs"
+   ]
+  },
+  {
+   "id": "h9",
+   "cluster": "AI news",
+   "topic": "ipo",
+   "text": "Anthropic's IPO, in four headlines.",
+   "why": "IPO was a top-15 topic over 30 days; a timeline post lets the headlines carry the story.",
+   "evidence": [
+    "Anthropic IPO",
+    "Anthropic’s Nasdaq debut",
+    "Anthropic breaks below $83 IPO price",
+    "Anthropic CEO Dario Amodei and Sister Daniela Sold $561M in Stock During IPO"
+   ]
+  },
+  {
+   "id": "h10",
+   "cluster": "Business automation",
+   "topic": "agents",
+   "text": "Not every workflow needs an AI agent. Some run better with no AI at all.",
+   "why": "Two of the most-viewed automation videos this month question building agents for everything; pairs with the enterprise 'when not to automate' coverage.",
+   "evidence": [
+    "Tokenless automation: Some things are better token-free",
+    "Anthropic's Engineers Stopped Building AI Agents",
+    "When not to automate workflows: An enterprise guide"
+   ]
+  },
+  {
+   "id": "h11",
+   "cluster": "AI at work",
+   "topic": "AI adoption",
+   "text": "Gartner says 35% of organisations are still stuck in the AI pilot phase. The tool isn't the hold-up. The team is.",
+   "why": "A sourced figure from Gartner's own headline, next to OECD calling adoption 'widespread but still shallow' and WEF on why skills alone don't close the gap. Open the Gartner release and check the figure and its sample before you quote it.",
+   "evidence": [
+    "Gartner Says 35% of Organizations Remain Locked in the AI Pilot Phase",
+    "AI adoption is widespread but still shallow",
+    "The AI Implementation Gap: Why Employee Skills Aren't Enough"
+   ]
+  },
+  {
+   "id": "h12",
+   "cluster": "AI at work",
+   "topic": "AI training",
+   "text": "Australia's biggest bank CEO says train your people on AI before you cut a single role.",
+   "why": "Australian coverage (HRD, AFR) of CBA's Matt Comyn calling for AI training before layoffs. A local, named voice for an AU buyer audience. Read the articles before you paraphrase him.",
+   "evidence": [
+    "CBA's Matt Comyn tells employers to provide AI training before layoffs",
+    "CBA’s Comyn warns of hollowing out by AI unless skills are boosted"
+   ]
+  }
+ ],
+ "carousels": [
+  {
+   "id": "c1",
+   "cluster": "AI at work",
+   "topic": "adoption",
+   "title": "Why AI adoption stalls after the pilot",
+   "slides": [
+    "Hook: Most teams have AI. Very few use it every day.",
+    "The gap: usage is wide but shallow (OECD, workplace survey)",
+    "Reason 1: people don't trust it with real work",
+    "Reason 2: nobody trained them on their own workflows",
+    "Reason 3: the workplace around the tool never changed",
+    "The fix is org design, not another tool",
+    "Do this week: pick one workflow and redesign it end to end"
+   ],
+   "evidence": [
+    "AI adoption 'shallow' in workplace amid privacy concerns: OECD",
+    "Workplace AI use nearly doubles since 2024, but only one in three employees uses it daily",
+    "AI Is Everywhere at Work, but Trust and Training Aren",
+    "Lenovo finds 80% of IT leaders see digital workplace as vital to AI success, only 10% have overhauled it",
+    "AI adoption is an org design problem"
+   ]
+  },
+  {
+   "id": "c2",
+   "cluster": "SaaS",
+   "topic": "saas",
+   "title": "The SaaSpocalypse: who's losing, who's winning",
+   "slides": [
+    "Hook: SaaS isn't dead. The easy-to-copy kind is.",
+    "What changed: anyone can now clone a basic tool fast",
+    "Buyers are building their own software",
+    "Who's winning anyway (named in the coverage)",
+    "What still can't be cloned: data, distribution, trust",
+    "Question for founders: is your product a feature or a system?"
+   ],
+   "evidence": [
+    "I cloned a SaaS in 30 minutes. Here's what that means",
+    "Marketers Are Building Their Own Software. What Does That Mean for the Future of SaaS?",
+    "The SaaSpocalypse has winners",
+    "Beyond the SaaSpocalypse: Reinventing Growth in Software",
+    "Ask HN: Is building a SaaS business still worth it?"
+   ]
+  },
+  {
+   "id": "c3",
+   "cluster": "Business automation",
+   "topic": "workflow",
+   "title": "When not to automate a workflow",
+   "slides": [
+    "Hook: Your AI pilot worked. That's not a reason to scale it.",
+    "Sign 1: the work moves downstream (review becomes the bottleneck)",
+    "Sign 2: costs show up after launch, not in the pilot",
+    "Sign 3: nobody owns the exceptions",
+    "A simple test before you automate",
+    "Save this for your next automation review"
+   ],
+   "evidence": [
+    "When not to automate workflows: An enterprise guide",
+    "The Hidden AI Cost: Why Automation Doesn't Always Mean More Value",
+    "AI Adoption Failures: Why Your Successful AI Pilot Is No Reason to Scale",
+    "Harvard researchers find AI coding agents shifted the bottleneck to code review"
+   ]
+  },
+  {
+   "id": "c4",
+   "cluster": "Business automation",
+   "topic": "agent",
+   "title": "Can you trust an AI agent with your business?",
+   "slides": [
+    "Hook: Before you hand a task to an AI agent, ask who it works for.",
+    "Agents follow their maker's incentives",
+    "Some companies are already blocking them",
+    "Your customers may be sending agents to you",
+    "Three guardrails before you deploy one",
+    "Where agents are already earning trust"
+   ],
+   "evidence": [
+    "LLM agents work for their parent companies, not for you",
+    "United Airlines bans AI agents from booking flights on behalf of travelers",
+    "Companies fail to recognize when customers use personal AI agents",
+    "The trust gap holding back the wider use of AI agents",
+    "AI agents ask better questions than KPMG accountants in audit trial"
+   ]
+  }
+ ]
 }

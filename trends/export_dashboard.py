@@ -15,13 +15,15 @@ def main():
     DASH.mkdir(parents=True, exist_ok=True)
     meta = json.loads((OUT / "meta.json").read_text())
     common = [{"label": "Fetched", "value": meta["as_of"]},
-              {"label": "Input", "value": "data/raw/items.json from fetch.py (Reddit API, HN Algolia API, "
-                                          "YouTube Data API v3, Google News RSS)"}]
+              {"label": "Input", "value": "data/raw/items.json from fetch.py (HN Algolia API, YouTube Data API v3, "
+                                          "Stack Exchange API, Google News RSS US and AU editions, "
+                                          "McKinsey and Microsoft Source RSS)"}]
     plan = {
         "topics": [code("analyze.py"), code("config.json", "json")],
         "topic_evidence": [code("analyze.py")],
         "questions": [code("analyze.py")],
         "question_evidence": [code("analyze.py")],
+        "research": [code("analyze.py"), code("fetch.py"), code("config.json", "json")],
         "sources": [code("analyze.py"), code("fetch.py")],
         "suggestions": [code("suggestions.json", "json"), code("attach_suggestions.py")],
         "suggestion_evidence": [code("attach_suggestions.py")],

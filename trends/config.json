@@ -9,14 +9,6 @@
   "clusters": {
     "ai_news": {
       "label": "AI news",
-      "reddit_subreddits": [
-        "artificial",
-        "OpenAI",
-        "ClaudeAI",
-        "LocalLLaMA",
-        "singularity"
-      ],
-      "reddit_queries": [],
       "hn_queries": [
         "OpenAI",
         "Anthropic",
@@ -30,6 +22,9 @@
       "gnews_queries": [
         "artificial intelligence",
         "OpenAI OR Anthropic OR \"Google Gemini\""
+      ],
+      "gnews_au_queries": [
+        "artificial intelligence Australia"
       ],
       "instagram_hashtags": [
         "chatgpt",
@@ -46,21 +41,19 @@
     },
     "saas": {
       "label": "SaaS",
-      "reddit_subreddits": [
-        "SaaS",
-        "microsaas",
-        "startups"
-      ],
-      "reddit_queries": [],
       "hn_queries": [
         "SaaS",
         "B2B software"
       ],
       "youtube_queries": [
-        "SaaS business"
+        "SaaS business",
+        "AI SaaS"
       ],
       "gnews_queries": [
         "SaaS software"
+      ],
+      "gnews_au_queries": [
+        "SaaS Australia"
       ],
       "instagram_hashtags": [
         "saas",
@@ -79,26 +72,27 @@
     },
     "ai_at_work": {
       "label": "AI at work",
-      "reddit_subreddits": [
-        "ChatGPTPro",
-        "ArtificialInteligence"
-      ],
-      "reddit_queries": [
-        "AI at work",
-        "AI adoption company",
-        "AI training employees"
-      ],
       "hn_queries": [
         "AI adoption",
         "AI productivity"
       ],
       "youtube_queries": [
         "AI at work",
-        "AI for teams"
+        "AI training for employees",
+        "AI governance policy",
+        "Microsoft Copilot rollout",
+        "AI in Australia business"
       ],
       "gnews_queries": [
         "AI adoption workplace",
         "AI training employees"
+      ],
+      "gnews_au_queries": [
+        "AI training staff",
+        "AI governance",
+        "Copilot rollout",
+        "AI adoption Australia",
+        "AI skills workforce"
       ],
       "instagram_hashtags": [
         "aiforbusiness",
@@ -117,25 +111,21 @@
     },
     "automation": {
       "label": "Business automation",
-      "reddit_subreddits": [
-        "automation",
-        "nocode",
-        "n8n",
-        "zapier"
-      ],
-      "reddit_queries": [
-        "AI agents business"
-      ],
       "hn_queries": [
         "workflow automation",
         "AI agents"
       ],
       "youtube_queries": [
         "n8n automation",
-        "AI agents business automation"
+        "AI agents business automation",
+        "AI workflow automation enterprise"
       ],
       "gnews_queries": [
         "business automation AI agents"
+      ],
+      "gnews_au_queries": [
+        "automation Australia business",
+        "AI agents Australia"
       ],
       "instagram_hashtags": [
         "automation",
@@ -234,7 +224,6 @@
     "better",
     "2025",
     "2026",
-    "reddit",
     "post",
     "posts",
     "here",
@@ -304,5 +293,103 @@
     "20": "Gaming",
     "23": "Comedy",
     "24": "Entertainment"
+  },
+  "research": {
+    "note": "Research and data-point headlines for ad claims. Not used in topic scoring. Direct RSS where the publisher serves it; otherwise Google News search restricted to the publisher's site (headline, date and link only).",
+    "keywords": [
+      "ai",
+      "a.i.",
+      "artificial intelligence",
+      "genai",
+      "gen ai",
+      "generative",
+      "agent",
+      "agents",
+      "agentic",
+      "automation",
+      "automate",
+      "copilot",
+      "llm",
+      "workforce",
+      "skills",
+      "reskill",
+      "upskill",
+      "productivity",
+      "adoption",
+      "machine learning"
+    ],
+    "exclude": [
+      "check out this job",
+      "careers",
+      "webinar",
+      "seminar",
+      "conference",
+      "event",
+      "podcast",
+      "session details",
+      "register",
+      "meetup",
+      "alternatives & competitors",
+      "reviews",
+      "ratings",
+      "expert"
+    ],
+    "feeds": [
+      {
+        "publisher": "McKinsey & Company",
+        "url": "https://www.mckinsey.com/insights/rss"
+      },
+      {
+        "publisher": "Microsoft Source",
+        "url": "https://news.microsoft.com/source/feed/"
+      }
+    ],
+    "google_news_sites": [
+      {
+        "publisher": "Gartner",
+        "site": "gartner.com"
+      },
+      {
+        "publisher": "PwC",
+        "site": "pwc.com"
+      },
+      {
+        "publisher": "PwC Australia",
+        "site": "pwc.com.au"
+      },
+      {
+        "publisher": "Deloitte",
+        "site": "deloitte.com"
+      },
+      {
+        "publisher": "KPMG",
+        "site": "kpmg.com"
+      },
+      {
+        "publisher": "Accenture",
+        "site": "accenture.com"
+      },
+      {
+        "publisher": "BCG",
+        "site": "bcg.com"
+      },
+      {
+        "publisher": "OECD",
+        "site": "oecd.org"
+      },
+      {
+        "publisher": "World Economic Forum",
+        "site": "weforum.org"
+      },
+      {
+        "publisher": "CSIRO",
+        "site": "csiro.au"
+      },
+      {
+        "publisher": "Jobs and Skills Australia",
+        "site": "jobsandskills.gov.au"
+      }
+    ],
+    "google_news_query": "(AI OR \"artificial intelligence\" OR automation)"
   }
 }

@@ -1,10 +1,13 @@
 """Pull public posts for the niche in config.json from official APIs and RSS.
 
 Sources
-  reddit   Reddit official API (app-only OAuth: www.reddit.com token, oauth.reddit.com data)
   hn       Hacker News via the official Algolia search API
   youtube  YouTube Data API v3 (search.list + videos.list)
-  gnews    Google News RSS search feed (no engagement metrics: all marked missing)
+  gnews    Google News RSS search feed, US edition (no engagement metrics: all marked missing)
+  gnews_au Google News RSS search feed, Australian edition (hl=en-AU, gl=AU)
+  research Publisher RSS feeds (McKinsey, Microsoft Source) plus Google News RSS
+           searches restricted to research publishers' sites (site:gartner.com ...).
+           Headline, date and link only; kept out of topic scoring.
   stackexchange  Stack Exchange API 2.3 (no key needed; ~300 requests/day per IP)
   instagram Instagram Graph API hashtag search (top + recent media; likes/comments
            may be hidden, then marked missing). Needs a Meta access token with
@@ -16,18 +19,17 @@ source does not return is stored as null and shown as "missing" downstream.
 
 Credentials
   In a Claude Code cloud session the network proxy injects saved secrets, so no
-  variables are needed. Locally set REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET and
-  YOUTUBE_API_KEY. A source without credentials is logged as an error, not skipped silently.
+  variables are needed. Locally set YOUTUBE_API_KEY. A source without credentials is logged as an error, not skipped silently.
 """
 
 from __future__ import annotations
 
-import base64
 import email.utils
 import gzip
 import html
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -40,6 +42,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "data" / "raw"
 MAX_DAYS = 30
+JOB_RE = re.compile(r"\b(job|jobs at|hiring|vacanc\w*|intern(ship)?|senior|junior|manager|consultant|engineer|"
+                    r"developer|associate|scientist|analyst|architect|specialist|director|graduate program)\b"
+                    r"|\b(in|at) [A-Z][a-z]+, [A-Z]", re.I)
 
 
 def now_utc() -> datetime:
@@ -58,8 +63,6 @@ class Fetcher:
         self.since = self.started - timedelta(days=MAX_DAYS)
         self.items: dict[str, dict] = {}
         self.log: list[dict] = []
-        self._reddit_token: str | None = None
-        self._reddit_token_error: str | None = None
 
     # ---------- http ----------
     def _request(self, url: str, data: bytes | None = None, headers: dict | None = None,
@@ -119,73 +122,6 @@ class Fetcher:
 
     def _in_window(self, dt: datetime) -> bool:
         return self.since <= dt <= self.started + timedelta(hours=1)
-
-    # ---------- reddit ----------
-    def _reddit_auth(self) -> str | None:
-        if self._reddit_token or self._reddit_token_error:
-            return self._reddit_token
-        cid = os.environ.get("REDDIT_CLIENT_ID", "proxy-injected")
-        sec = os.environ.get("REDDIT_CLIENT_SECRET", "proxy-injected")
-        basic = base64.b64encode(f"{cid}:{sec}".encode()).decode()
-        try:
-            d = self._json("https://www.reddit.com/api/v1/access_token",
-                           data=b"grant_type=client_credentials",
-                           headers={"Authorization": f"Basic {basic}",
-                                    "Content-Type": "application/x-www-form-urlencoded"})
-            tok = d.get("access_token")
-            if not tok:
-                raise RuntimeError(f"no access_token in response: {d.get('error') or d.get('message')}")
-            self._reddit_token = tok
-        except RuntimeError as e:
-            self._reddit_token_error = str(e)
-        return self._reddit_token
-
-    def _reddit_listing(self, path: str, params: dict, cluster: str, query: str):
-        endpoint = f"https://oauth.reddit.com{path}?{urllib.parse.urlencode(params)}"
-        tok = self._reddit_auth()
-        if not tok:
-            self._record("reddit", cluster, query, endpoint, "error",
-                         error=f"auth failed: {self._reddit_token_error}")
-            return
-        try:
-            d = self._json(endpoint, headers={"Authorization": f"Bearer {tok}"})
-        except RuntimeError as e:
-            self._record("reddit", cluster, query, endpoint, "error", error=str(e))
-            return
-        n = 0
-        for child in d.get("data", {}).get("children", []):
-            p = child.get("data", {})
-            if p.get("stickied") or p.get("over_18"):
-                continue
-            created = datetime.fromtimestamp(p.get("created_utc", 0), timezone.utc)
-            if not self._in_window(created):
-                continue
-            permalink = "https://www.reddit.com" + p.get("permalink", "")
-            ext = p.get("url_overridden_by_dest") or p.get("url")
-            self._add({
-                "uid": f"reddit:{p.get('id')}",
-                "source": "reddit",
-                "title": (p.get("title") or "").strip(),
-                "text": (p.get("selftext") or "")[:500],
-                "url": permalink,
-                "external_url": ext if ext and ext != permalink else None,
-                "published_at": iso(created),
-                "author": p.get("author"),
-                "community": f"r/{p.get('subreddit')}",
-                "metrics": {"upvotes": p.get("score"), "comments": p.get("num_comments"),
-                            "views": None, "likes": None},
-            }, cluster, query)
-            n += 1
-        self._record("reddit", cluster, query, endpoint, "ok", n)
-
-    def reddit(self, cluster: str, spec: dict):
-        for sub in spec.get("reddit_subreddits", []):
-            self._reddit_listing(f"/r/{sub}/top", {"t": "month", "limit": 100, "raw_json": 1},
-                                 cluster, f"r/{sub} top of month")
-        for q in spec.get("reddit_queries", []):
-            self._reddit_listing("/search", {"q": q, "sort": "top", "t": "month", "limit": 100,
-                                             "type": "link", "raw_json": 1},
-                                 cluster, f"search: {q}")
 
     # ---------- hacker news ----------
     def hn(self, cluster: str, spec: dict):
@@ -273,46 +209,136 @@ class Fetcher:
             self._record("youtube", cluster, q, endpoint, "ok", n)
 
     # ---------- google news rss ----------
-    def gnews(self, cluster: str, spec: dict):
-        for q in spec.get("gnews_queries", []):
-            params = {"q": f"{q} when:{MAX_DAYS}d", "hl": "en-US", "gl": "US", "ceid": "US:en"}
+    EDITIONS = {"gnews": {"hl": "en-US", "gl": "US", "ceid": "US:en"},
+                "gnews_au": {"hl": "en-AU", "gl": "AU", "ceid": "AU:en"}}
+
+    def _gnews_feed(self, q: str, edition: str):
+        """One Google News RSS search. Returns (endpoint, [(title, link, publisher, publisher_url, dt)])."""
+        params = {"q": f"{q} when:{MAX_DAYS}d", **self.EDITIONS[edition]}
+        endpoint = f"https://news.google.com/rss/search?{urllib.parse.urlencode(params)}"
+        root = ET.fromstring(self._request(endpoint))
+        out = []
+        for it in root.iter("item"):
+            title = (it.findtext("title") or "").strip()
+            link = (it.findtext("link") or "").strip()
+            pub = it.findtext("pubDate")
+            src = it.find("source")
+            publisher = src.text.strip() if src is not None and src.text else None
+            if not (title and link and pub):
+                continue
+            try:
+                created = email.utils.parsedate_to_datetime(pub).astimezone(timezone.utc)
+            except (TypeError, ValueError):
+                continue
+            if not self._in_window(created):
+                continue
+            if publisher and title.endswith(" - " + publisher):
+                title = title[: -len(" - " + publisher)]
+            out.append((title, link, publisher, src.get("url") if src is not None else None, created))
+        return endpoint, out
+
+    def _gnews(self, source: str, cluster: str, queries: list[str]):
+        for q in queries:
+            params = {"q": f"{q} when:{MAX_DAYS}d", **self.EDITIONS[source]}
             endpoint = f"https://news.google.com/rss/search?{urllib.parse.urlencode(params)}"
             try:
-                root = ET.fromstring(self._request(endpoint))
+                endpoint, rows = self._gnews_feed(q, source)
             except (RuntimeError, ET.ParseError) as e:
-                self._record("gnews", cluster, q, endpoint, "error", error=str(e))
+                self._record(source, cluster, q, endpoint, "error", error=str(e))
                 continue
-            n = 0
-            for it in root.iter("item"):
-                title = (it.findtext("title") or "").strip()
-                link = (it.findtext("link") or "").strip()
-                pub = it.findtext("pubDate")
-                src = it.find("source")
-                publisher = src.text.strip() if src is not None and src.text else None
-                if not (title and link and pub):
-                    continue
-                try:
-                    created = email.utils.parsedate_to_datetime(pub).astimezone(timezone.utc)
-                except (TypeError, ValueError):
-                    continue
-                if not self._in_window(created):
-                    continue
-                if publisher and title.endswith(" - " + publisher):
-                    title = title[: -len(" - " + publisher)]
+            for title, link, publisher, purl, created in rows:
                 self._add({
-                    "uid": f"gnews:{link}",
-                    "source": "gnews",
+                    "uid": f"{source}:{link}",
+                    "source": source,
                     "title": title,
                     "text": "",
                     "url": link,
-                    "external_url": src.get("url") if src is not None else None,
+                    "external_url": purl,
                     "published_at": iso(created),
                     "author": None,
                     "community": publisher,
                     "metrics": {"upvotes": None, "comments": None, "views": None, "likes": None},
                 }, cluster, q)
+            self._record(source, cluster, q, endpoint, "ok", len(rows))
+
+    def gnews(self, cluster: str, spec: dict):
+        self._gnews("gnews", cluster, spec.get("gnews_queries", []))
+
+    def gnews_au(self, cluster: str, spec: dict):
+        self._gnews("gnews_au", cluster, spec.get("gnews_au_queries", []))
+
+    # ---------- research publishers ----------
+    def _research_keep(self, title: str, rc: dict, need_keyword: bool) -> bool:
+        t = title.lower()
+        if any(x in t for x in rc.get("exclude", [])):
+            return False
+        if JOB_RE.search(title):
+            return False  # careers pages surface through site: searches
+        if not need_keyword:
+            return True
+        return any(re.search(rf"(?<![a-z]){re.escape(k)}(?![a-z])", t) for k in rc.get("keywords", []))
+
+    def _research_add(self, title, url, publisher, created, via, query):
+        self._add({
+            "uid": f"research:{url}",
+            "source": "research",
+            "title": title,
+            "text": "",
+            "url": url,
+            "external_url": None,
+            "published_at": iso(created),
+            "author": None,
+            "community": publisher,
+            "via": via,
+            "metrics": {"upvotes": None, "comments": None, "views": None, "likes": None},
+        }, "research", query)
+
+    def research(self):
+        rc = self.cfg.get("research", {})
+        for f in rc.get("feeds", []):
+            url, publisher = f["url"], f["publisher"]
+            try:
+                root = ET.fromstring(self._request(url))
+            except (RuntimeError, ET.ParseError) as e:
+                self._record("research", "research", publisher, url, "error", error=str(e))
+                continue
+            n = 0
+            for it in root.iter("item"):
+                title = html.unescape((it.findtext("title") or "").strip())
+                link = (it.findtext("link") or "").strip()
+                pub = it.findtext("pubDate")
+                if not (title and link and pub):
+                    continue
+                try:
+                    created = email.utils.parsedate_to_datetime(pub)
+                except (TypeError, ValueError):
+                    try:  # McKinsey gives the day only ("Fri, 11 Dec 2026"): midnight UTC
+                        created = datetime.strptime(pub.strip(), "%a, %d %b %Y")
+                    except ValueError:
+                        continue
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                created = created.astimezone(timezone.utc)
+                if not self._in_window(created) or not self._research_keep(title, rc, True):
+                    continue
+                self._research_add(title, link, publisher, created, "Publisher RSS feed", publisher)
                 n += 1
-            self._record("gnews", cluster, q, endpoint, "ok", n)
+            self._record("research", "research", publisher, url, "ok", n)
+        topic = rc.get("google_news_query", "AI")
+        for s in rc.get("google_news_sites", []):
+            q = f"site:{s['site']} {topic}"
+            try:
+                endpoint, rows = self._gnews_feed(q, "gnews_au")
+            except (RuntimeError, ET.ParseError) as e:
+                self._record("research", "research", q, "https://news.google.com/rss/search", "error", error=str(e))
+                continue
+            n = 0
+            for title, link, publisher, purl, created in rows:
+                if not self._research_keep(title, rc, True):
+                    continue
+                self._research_add(title, link, s["publisher"], created, f"Google News search: site:{s['site']}", q)
+                n += 1
+            self._record("research", "research", q, endpoint, "ok", n)
 
     # ---------- stack exchange ----------
     def stackexchange(self, cluster: str, spec: dict):
@@ -438,11 +464,15 @@ class Fetcher:
     def run(self, sources: list[str]):
         for cluster, spec in self.cfg["clusters"].items():
             for s in sources:
-                getattr(self, s)(cluster, spec)
+                if s != "research":
+                    getattr(self, s)(cluster, spec)
+        if "research" in sources:
+            self.research()  # one pass: research feeds are not split by cluster
 
 
 def main(argv: list[str]) -> int:
-    sources = argv[1:] or ["hn", "youtube", "gnews", "stackexchange"]  # reddit: removed from the default run  # instagram: opt-in (`python3 fetch.py instagram`)
+    # instagram: opt-in (`python3 fetch.py instagram`)
+    sources = argv[1:] or ["hn", "youtube", "gnews", "gnews_au", "stackexchange", "research"]
     cfg = json.loads((HERE / "config.json").read_text())
     f = Fetcher(cfg)
     f.run(sources)

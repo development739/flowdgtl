@@ -15,21 +15,24 @@ python3 -m unittest discover tests
 Dashboard page: `dashboard/index.html`. Its data files are uploaded from `data/dash/`.
 
 Outputs go to `data/raw/` (posts + request log) and `data/out/` (dashboard rows). Both are git-ignored.
-Sources, subreddits and search queries live in `config.json`.
+Sources, search queries and research publishers live in `config.json`.
 
 ## Sources
 
 | Source | Access | Ranking metric | Notes |
 |---|---|---|---|
-| Reddit (removed from default run) | Official API, app-only OAuth | upvotes (+ comments) | Needs a Reddit app's client ID/secret. Hosts: `www.reddit.com`, `oauth.reddit.com` |
 | Hacker News | Official Algolia API | points (+ comments) | No key. Host: `hn.algolia.com` |
 | YouTube | Data API v3 | views (+ likes, comments) | Needs an API key. Likes or comments hidden by the creator are marked missing |
-| Google News | RSS search feed | none | Headlines and dates only: engagement is missing for every item |
+| Google News (US edition) | RSS search feed | none | Headlines and dates only: engagement is missing for every item |
+| Google News AU | RSS search feed, Australian edition (`hl=en-AU&gl=AU`) | none | Buyer-language searches (`gnews_au_queries`, e.g. "AI training staff", "Copilot rollout"). Counts as its own source for breadth |
 | Stack Exchange | Official API 2.3 | views (+ votes) | No key needed (~300 requests/day). Every post counts as a question. Low volume on some sites |
+| Research publishers | Publisher RSS (McKinsey, Microsoft Source) + Google News RSS `site:` searches | none | Not scored. Listed on the dashboard as candidate data points for ads. Gartner, PwC, Deloitte, KPMG, Accenture, BCG, OECD, WEF, CSIRO and Jobs and Skills Australia block or lack RSS (403/404 when tested), so their headlines come via `site:` searches. AI keyword filter; job ads and events dropped |
 | Instagram (opt-in) | Instagram Graph API hashtag search | likes (+ comments) | Not in the default run. Needs a Meta access token with Instagram Public Content Access (app review). Run with `python3 fetch.py instagram`. Hashtags in `config.json` are hand-picked, not measured |
 
 Credentials: in a Claude Code cloud session, the network proxy injects the saved secrets. To run locally, set
-`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` and `YOUTUBE_API_KEY`.
+`YOUTUBE_API_KEY`.
+
+Reddit was removed: new Reddit Data API apps need approval from Reddit, and the account could not create one.
 
 ## Scoring
 
@@ -39,13 +42,13 @@ The full method is in the docstring at the top of `analyze.py`. In short, for ea
 score = 100 × (0.40 × mentions/max + 0.30 × engagement/max + 0.15 × source breadth + 0.15 × momentum)
 ```
 
-- **Engagement** is each post's percentile within its own source, so 500 Reddit upvotes and 50k YouTube views are comparable.
-- **Momentum** compares the newer half of the window with the older half.
+- **Engagement** is each post's percentile within its own source, so 500 HN points and 50k YouTube views are comparable.
+- **Momentum** compares the newer half of the window with the older half (HN, YouTube and Stack Exchange only).
 - Each topic shows its score parts and the share of its posts that had a metric (`metric_coverage`).
 
 ## Questions, hooks and carousel angles
 
-**Questions** are Reddit and HN titles phrased as questions, grouped when they ask the same thing.
+**Questions** are every Stack Exchange post plus HN titles phrased as questions, grouped when they ask the same thing.
 
 **Hooks and carousel angles** are written by Claude after reading each run's output, and labelled as suggestions.
 Each one cites the topic or question and the posts behind it.
