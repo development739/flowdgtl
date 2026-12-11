@@ -21,7 +21,7 @@ Sources, subreddits and search queries live in `config.json`.
 
 | Source | Access | Ranking metric | Notes |
 |---|---|---|---|
-| Reddit | Official API, app-only OAuth | upvotes (+ comments) | Needs a Reddit app's client ID/secret. Hosts: `www.reddit.com`, `oauth.reddit.com` |
+| Reddit (removed from default run) | Official API, app-only OAuth | upvotes (+ comments) | Needs a Reddit app's client ID/secret. Hosts: `www.reddit.com`, `oauth.reddit.com` |
 | Hacker News | Official Algolia API | points (+ comments) | No key. Host: `hn.algolia.com` |
 | YouTube | Data API v3 | views (+ likes, comments) | Needs an API key. Likes or comments hidden by the creator are marked missing |
 | Google News | RSS search feed | none | Headlines and dates only: engagement is missing for every item |

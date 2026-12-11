@@ -442,7 +442,7 @@ class Fetcher:
 
 
 def main(argv: list[str]) -> int:
-    sources = argv[1:] or ["reddit", "hn", "youtube", "gnews", "stackexchange"]  # instagram: opt-in (`python3 fetch.py instagram`)
+    sources = argv[1:] or ["hn", "youtube", "gnews", "stackexchange"]  # reddit: removed from the default run  # instagram: opt-in (`python3 fetch.py instagram`)
     cfg = json.loads((HERE / "config.json").read_text())
     f = Fetcher(cfg)
     f.run(sources)
