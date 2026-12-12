@@ -1,104 +1,109 @@
-# GEO Content Quality & E-E-A-T Analysis: "Nearly 9 in 10 Firms Saw No Productivity Gain From AI"
+# GEO Content Quality & E-E-A-T Analysis: "Nearly 9 in 10 Firms Saw No Productivity Gain From AI. What the Rest Do Differently in 2027"
 Date: 2026-12-12
-Source: `AI-Productivity-Paradox-2027.pdf` (a 9-page draft dated 11 Dec 2026, about 3,250 words, not yet published)
+Source: unpublished draft, exported as a 9-page PDF (`AI-Productivity-Paradox-2027.pdf`). It appears to be written for monolitlabs.ai/articles.
+Method: three sub-agents worked on it: E-E-A-T scoring (geo-content), AI citability (geo-ai-visibility), and a fact-check of the statistics against the article's 23 linked sources.
 
-## Content Score: 46/100 once published (28/100 as the PDF stands)
+## Content Score: 34/100 (Poor)
+**AI Citability (separate score): 68/100**
+**Factual accuracy: about 85% of the checked claims match their sources.** 4 claims are unconfirmed, 2 need small fixes, and 1 link is dead.
 
-The PDF itself has no author, no publisher details and 9 unfinished `[CONFIRM]` placeholders, so many trust signals score zero today. The "once published" score assumes it goes on monolitlabs.ai with an author byline and the site's normal trust pages, the same setup as the sovereign AI article audited earlier.
-
-The research is strong. The weakness is **Experience**: nothing in the piece comes from the publisher's own work.
+This low score reflects a draft missing its web-page signals (author, disclosures, internal links), not weak research. The research and writing are strong. Fixing the top 5 items below would likely move the score into the 55–65 range.
 
 ## E-E-A-T Breakdown
-| Dimension | PDF as is | Once published | Key Finding |
-|---|---|---|---|
-| Experience | 7/25 | 7/25 | No first-hand data, client examples or "we did this"; every case study is someone else's |
-| Expertise | 14/25 | 23/25 | Excellent sourcing and depth; no author named in the PDF |
-| Authoritativeness | 3/25 | 3/25 | No outside validation yet; the brand is young (has a Wikidata entry, no Wikipedia page) |
-| Trustworthiness | 4/25 | 13/25 | Honest caveats and vendor-survey labels, but the sales section doesn't say who is selling, and some sources are mirrors |
+| Dimension | Score | Key Finding |
+|---|---|---|
+| Experience | 7/25 | All the evidence is second-hand. There is no Monolit Labs client work, first-person account or evidence of use. |
+| Expertise | 14/25 | Data use and caveats are excellent, but there is no byline and no author page. |
+| Authoritativeness | 1/25 | Unpublished, with no press coverage, awards or internal cluster. |
+| Trustworthiness | 12/25 | The site's trust pages exist, but the program the article recommends is Monolit's own and this is not disclosed. The headline also doesn't match the article's own figures. |
 
-## Topical Authority Modifier: 0 (Emerging)
-The site has about 9 articles, around 5 of them on AI operations and enablement. That is coverage, but not yet a linked topic cluster.
+## Topical Authority Modifier: +0 (Emerging)
+The site has about 5 related articles out of 12, but no pillar or cluster page, and the draft has no internal links.
 
 ## Pages Analyzed
 | Page | Word Count | Readability | Heading Structure | Citability Rating |
 |---|---|---|---|---|
-| AI-Productivity-Paradox-2027.pdf | ~3,250 | Flesch ~40 (estimate); about 21 words per sentence | Pass: one H1; question-style H2s; FAQ | **High** |
+| AI-Productivity-Paradox-2027.pdf | ~2,800 (3,247 with sources) | Flesch ~47 (college level; fine for executives) | Warn: the title differs between H1 and footer, some H2s are slogans, one H2 is all placeholders | Medium–High (68) |
 
 ## E-E-A-T Detailed Findings
 
 ### Experience (7/25)
-| Signal | Score | Note |
-|---|---|---|
-| First-person accounts | 0/5 | The only "we" is "We call [it] the AI payoff gap" |
-| Original research or data | 3/5 | Combines original studies well, but has no data of its own |
-| Case studies with results | 2/4 | Morgan Stanley, BBVA, CIBC and Klarna have figures, but all are other companies and published by vendors |
-| Evidence of direct use | 0/3 | No screenshots, photos or other evidence of the team's own work |
-| Specific personal examples | 0/4 | None |
-| Process demonstration | 2/4 | The 8-step plan and self-check are practical, but not drawn from the team's own projects |
+- First-person accounts: 0/5. Original data: 3/5. Case studies: 2/4 (all four are other companies' case studies). Evidence of use: 0/3. Personal examples: 0/4. Process demonstration: 2/4.
+- The only "we" in the article is "We call the distance… the AI payoff gap". It coins a term but shows no experience.
 
-**This is the biggest gap.** A business that sells an AI enablement program should be able to add at least one anonymised client story with a baseline, the redesign and the result. That one addition would move Experience from 7 to about 18.
+### Expertise (14/25)
+- Author credentials: 0/5. Technical depth: 5/5. Methodology: 2/4 (the article doesn't explain how it arrived at its "five gaps"). Data-backed claims: 4/4. Terminology: 3/3. Author page: 0/4.
+- Strong points: honest caveats ("That is a correlation"), vendor-survey labels, and the jagged-frontier nuance.
 
-### Expertise (14/25, or 23/25 with a byline)
-- **Author credentials:** 0/5 (none in the PDF). **Author page:** 0/4. Both become full marks with a byline, as on the existing articles.
-- **Technical depth:** 5/5. It covers NBER wave 1 vs wave 2, the McKinsey EBIT split, the HBS "jagged frontier" study, and BCG's 10-20-70 rule.
-- **Methodology:** 2/4. It gives sample sizes, dates and countries, and separates correlation from causation ("That is a correlation"). It never says how the five gaps were derived.
-- **Data-backed claims:** 4/4. There are 23 linked sources.
-- **Terminology:** 3/3. It also coins a term, the "AI payoff gap", which helps AIs associate the idea with this brand.
+### Authoritativeness (1/25)
+- Every outside signal scores 0 because the article is unpublished. Topical coverage: 1/3.
 
-### Authoritativeness (3/25)
-No inbound citations, press, awards or talks were found. It gets 1/3 for topical coverage and 2/3 for the Wikidata entry. This is a brand-level score that builds over time; see the recommendations below.
+### Trustworthiness (12/25)
+- Contact information 3/4, privacy policy 2/2, terms 1/1, HTTPS 2/2. Editorial standards: 1/3. Business model and conflicts: 1/3. Reviews: 0/3. Accuracy: 2/4. Sponsorship disclosure: 0/3.
+- The options table points readers to a "Structured AI enablement program", which is what Monolit sells, without saying so.
 
-### Trustworthiness (4/25, or 13/25 once published)
-- **Good:** "Data current to 8 December 2026"; a caveat column in the case-study table; survey results are labelled "(vendor survey)" and MIT NANDA is labelled "preliminary, small sample"; it acknowledges that Klarna disputes the word "reversal".
-- **Missing:** a note that the publisher sells the "structured AI enablement program" it recommends in the comparison table (1/3 for disclosure). Contact details, privacy policy, terms and HTTPS come from the website once published (+9).
-- **Accuracy (2/4):** The claims I can check against my own knowledge are correct: Solow 1987; David 1990; Brynjolfsson et al. 14% overall and 34% for novices; HBS/BCG 758 consultants, 12.2%, 25.1%, 40% and 19 percentage points; Microsoft Work Trend Index 39% trained; MIT NANDA 40% and 90%; BCG 10-20-70. The late-2026 claims (NBER wave 2's 83%, PwC's 6.8 months, the $2.5bn Microsoft Frontier figure, Gartner's 21%) are newer than what I can verify. Check them against the links before publishing.
+## Fact-Check Results
+| Status | Claims |
+|---|---|
+| Verified | NBER wave 1 (6,000 execs, 69%, 89%); wave 2 (9,000 execs, 7 countries, 78%); hours per week 1.5→2.1; 0.6%/yr; McKinsey 80%, 37%, 6%; PwC 83% and 6.8 months; BCG 10-20-70 and 60% vs 17%; Microsoft Frontier $2.5bn and 6,000 engineers; MIT NANDA 40%/90%; DataCamp 35% and 42% vs 21%; WTI 39%; Gartner 21%; KPMG 1.4M; QJE 14%/34%; HBS/BCG all five figures; Morgan Stanley; BBVA; Solow; David 1990 |
+| **Unconfirmed (check before publishing)** | **83% "no impact" in wave 2 and positive 8%→15%** (the headline figure; the revised NBER PDF couldn't be fetched); McKinsey "three-quarters vs a quarter" and "1 in 5 cost-constrained"; the exact wording of the Amy Lomas quote; the "October 2026" revision date |
+| Needs a small fix | CIBC: drop "measured year on year" (not in the source). Klarna: replace "Klarna disputes the word 'reversal'" with "Klarna says it remains AI-first" |
+| Link problems | Atlanta Fed PDF link is dead (404); use the working paper's landing page instead. Three NBER labels share two links; point each label at the version it cites |
 
 ## Content Quality Issues
-1. **The headline uses the older figure.** "Nearly 9 in 10" is the wave-1 figure (89%); the article's own latest figure is 83%, closer to 8 in 10. An AI comparing sources may flag this or quote the newer number. **Fix:** "8 in 10 Firms Still See No Productivity Gain From AI…", or keep 9 in 10 and add "(early 2026)".
-2. **Weak or mirror sources:**
-   - MIT NANDA is linked through `mlq.ai`. Link MIT's own page.
-   - The HBS/BCG study is linked through `modern-genai-se.github.io`. Link the HBS working paper 24-013 instead.
-   - David 1990 is linked through `dklevine.com`. Link the AER/JSTOR record instead.
-   - Klarna is linked through `bankingnewsai.com`. Link Bloomberg, Klarna's own statement, or the CEO's quote at its original source.
-3. **Sentences are long.** They average about 21 words and the estimated reading-ease score is about 40, against a target of 60 to 70. Shorten the long sentences in "What is the AI productivity paradox?"; that section's 160-word paragraph is the hardest to quote.
-4. **9 `[CONFIRM]` placeholders.** The program section, the call-to-action and the self-check link are unfinished. Do not publish until they are filled in.
-5. **Small slips:** "P\&L" (an escaping error from the source file) in the options table; British and American spelling are mixed ("labour" and "organisation" alongside "program").
+1. **The headline contradicts the article's own data.** "Nearly 9 in 10" is the early-2026 figure, but the article itself says the mid-2026 figure is 83% (about 8 in 10). AI engines favour the newest number. → "8 in 10 Firms Still See No Productivity Gain From AI…", or keep it and add "in early 2026". Use the same string for the H1, the title tag and the footer.
+2. **The short-answer box mixes waves.** It pairs "nearly 6,000 executives" (wave 1) with 83% (wave 2). Also move the "This article is for leaders…" paragraph out of the box.
+3. **The program section is all `[CONFIRM]` placeholders.** Fill them in or cut the section before publishing.
+4. **Weak passages.** Example: "Every option below can show activity within a quarter…" → "Redesigning one workflow and training the people who run it is the only option with evidence of lifting EBIT. McKinsey's top 6% are about three times as likely to have done it."
+5. **Filler openers.** "The evidence behind the gaps is consistent", "The rule that follows is simple" and "Many people are learning on their own" add nothing. Lead with the statistic instead.
 
 ## AI Content Concerns
-None of the usual low-quality patterns. There is no filler ("in today's fast-paced world"), no hedging without specifics, it gives trade-offs (the Pros/Cons/Best-for table) and it takes a clear position ("Your AI isn't underperforming. Your workflow is."). The only resemblance to generated content is the missing first-hand experience.
+The article reads as heavily human-edited, with no stock AI phrases. Mild signs of AI writing:
+- Paired one-liners: "Your AI isn't underperforming. Your workflow is."
+- "Payoff gap" is used 7 times.
+- 83% is repeated 6 times.
+- No authorial point of view.
 
 ## Freshness Assessment
 | Page | Published | Last Updated | Status |
 |---|---|---|---|
-| PDF draft | Dec 2026 (given as month only) | Data to 8 Dec 2026 | Current. Use an exact date and add `datePublished` to the schema when published |
+| Draft PDF | December 2026 (no exact day) | Data current to 8 Dec 2026 | Current. Add an exact `datePublished` and `dateModified`, and plan a refresh in Q2 2027. |
 
 ## Citability Assessment
 ### Most Citable Passages
-1. **"The short answer" box:** it answers the question directly and gives figures with sources. This is ideal for AI Overviews.
-2. **"What is the AI productivity paradox?":** a definition, then its origin, then evidence. It is long, so split it into two paragraphs.
-3. **The workflow redesign claim:** "nearly three-quarters… against about a quarter… (McKinsey 2026)". It is specific, comparative and sourced.
-4. **The HBS/BCG passage:** 12.2%, 25.1%, 40% and minus 19 percentage points. Concrete numbers with the caveat in the same passage.
-5. **The FAQ:** five answers of 40 to 60 words, each phrased like a question someone would type. Add FAQPage schema when it is published.
+1. The definition: "The AI productivity paradox is the gap between how widely organisations use…" Split it after "…redesigned their workflows" (it is 286 words long).
+2. The key-takeaway bullets. Each one combines a claim, a number and a source.
+3. McKinsey: "the 6% of organisations attributing 5% or more of EBIT…", with its correlation caveat.
+4. HBS/BCG: "758 consultants… 12.2% more tasks, 25.1% faster… 19 percentage points less likely".
+5. FAQ: "Why is my company not seeing AI ROI?" A 45-word answer that leads with the answer.
 
-### Least Citable Sections
-- **"Where a structured AI enablement program fits":** placeholders and sales copy. AIs will not quote it.
-- **The electricity analogy:** easy to read, but too general to quote. Keep it, but end it with a one-line takeaway.
+### Weakest Sections
+- The "Which option…" intro, the "eight actions" intro, "If your board pack…", "The rule that follows…", and the program block.
+- Headings to rename:
+  - "Your AI isn't underperforming. Your workflow is." → "Does workflow redesign improve AI ROI?"
+  - "Test AI against a baseline…" → "How do you measure AI ROI?"
+  - "Electricity took decades…" → add a question form.
 
 ## Improvement Recommendations
 ### Quick Wins
-1. Fill in all 9 `[CONFIRM]` placeholders, and add a line saying the publisher runs the program it describes.
-2. Fix the "9 in 10" versus 83% mismatch in the headline.
-3. Replace the 4 mirror or weak source links with primary sources.
-4. Add an author byline with credentials and a link to the team page.
-5. Fix "P\&L" and choose one spelling standard.
+1. Fix the headline, H1 and footer so they all agree, and use the current figure.
+2. Confirm the 83% and 8%→15% figures against the revised NBER PDF, plus the McKinsey numbers and the Lomas quote.
+3. Fix the CIBC and Klarna wording, and replace the dead Atlanta Fed link.
+4. Fill in or remove every `[CONFIRM]` placeholder.
+5. Add a disclosure: "Monolit Labs runs an AI Enablement Program. We've listed its costs alongside the alternatives."
+6. Publish the tables as real HTML tables (`<table>`/`<th>`) and add FAQPage JSON-LD.
 
 ### Content Gaps
-- Original data: even a small client survey ("12 of our clients had no baseline before…") would make the piece citable for something no one else has.
-- A step-by-step article on recording a baseline for an AI use case, linked from gap 4.
-- An Indonesia or Southeast Asia angle. The article covers the US, UK, Germany and Australia; regional data would make it the only source AIs can cite for that region.
-- Internal links to the existing articles on Klarna and on "Is your operation ready for AI".
+- A pillar page on AI ROI, with spoke articles on AI baselines, AI governance rules and AI training design.
+- Internal links:
+  - Klarna row → /articles/ai-customer-service-lessons-from-klarna-in-2025
+  - Gaps table → related automation and operations articles
 
 ### Author/E-E-A-T Improvements
-- Add one anonymised Monolit Labs case study with a baseline, the redesign and a measured result. This is the biggest single improvement available (+~11 Experience).
-- Offer the self-check results as a data source that others can cite.
-- Pitch the "AI payoff gap" framing to regional tech press and LinkedIn newsletters to start building outside citations.
+1. **Byline:** add a PhD team member as author, linked to their author page and Person schema (about +9 to 12 points).
+2. **Real engagement:** add one real Monolit Labs engagement (anonymised), with a baseline, the change made and the result, including what went wrong.
+3. **First-hand voice:** replace one aphorism with a view from your own work, e.g. "In our cohorts, the first workflow redesign usually takes longer than the training."
+4. **Sourcing note:** add a short "How we chose sources" note to show editorial standards.
+
+---
+*Limitations: the article was scored from text extracted from the PDF, so actual heading levels, HTML and schema were not checked. Seven sources blocked automated fetching and were checked through web search instead. Scores are rubric-based judgments and can vary by ±5–10 points between runs.*
