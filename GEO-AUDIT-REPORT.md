@@ -36,7 +36,7 @@ None found. AI crawlers are allowed, llms.txt is present, schema is present, the
 ## Medium Priority Issues
 1. **Statistics without a source link.** "Gartner forecasts $110.6 billion on sovereign cloud infrastructure in 2027" has no link to a Gartner source anywhere on the page. "Industry forecasts warn… $40 billion in government technology procurement" does not say who made the forecast. AI systems prefer to cite figures they can trace back to a source. **Fix:** link the Gartner press release and name the source of the $40B figure (it appears to be the Forrester 2027 predictions, which the page links elsewhere).
 2. **Passages are hard to lift out and quote.** The bundled scorer gave the page an average of **47.8/100** across 14 content blocks, and only 1 block was in the ideal length range of 134 to 167 words. Many sections are short fragments or run into the next point. **Fix:** under each H2, start with a self-contained answer of about 40 to 60 words, then the detail.
-3. **Weak brand presence outside the site.** The company was founded in 2026. It has a Wikidata entry, LinkedIn, Instagram, Facebook and Google Maps, but no Wikipedia page, and I found no evidence of Reddit or YouTube presence (not checked in depth).
+3. **Weak brand presence outside the site.** The company was founded in 2026. It has a Wikidata entry, LinkedIn, Instagram, Facebook and Google Maps, but no Wikipedia page, and I found no evidence of Reddit presence (not checked in depth). *Corrected 2026-12-15:* the original audit said there was no YouTube presence, which was wrong. A YouTube channel exists ([@MonolitLabs](https://www.youtube.com/@MonolitLabs), created 30 Sep 2026, 4 videos, about 3 subscribers). However, it isn't linked from the website, llms.txt, llms-full.txt or the Organization schema `sameAs`, so AI systems have no reliable way to connect it to the brand. **Fix:** add the channel URL to `sameAs`, llms.txt and the site footer.
 
 ## Low Priority Issues
 1. The `og:image:alt` text is generic ("Monolit Labs article"). Use the article title instead.
@@ -56,7 +56,9 @@ None found. AI crawlers are allowed, llms.txt is present, schema is present, the
 
 ### Brand Authority (40/100)
 - **Present:** Wikidata (Q141037477), LinkedIn company page, Instagram, Facebook, Google Maps, and an llms.txt section that tells AIs how to tell the brand apart from similarly named companies (a good tactic).
-- **Missing:** a Wikipedia page, Reddit discussion, YouTube channel, and coverage by outside press. This is the biggest thing holding the score back, and it takes time to build.
+- **YouTube (corrected 2026-12-15):** [@MonolitLabs](https://www.youtube.com/@MonolitLabs) (channel ID `UCskJey-bBu-p5xFm1coBGzQ`) exists, and the original audit missed it. Its description matches the brand: "Bali digital agency for AI automation, custom software, and web design". It has 4 videos: two "Monolit Labs CRO – MCP" demos (24 Nov 2026) and two #aiautomation Shorts (9 and 27 Oct 2026), and about 3 subscribers. It is **not linked** from monolitlabs.ai, llms.txt, llms-full.txt or the schema `sameAs`.
+  - **Score:** Brand Authority stays at 40/100. The channel is very new and small, and because nothing on the site links to it, AI engines can't tie it to the Monolit Labs entity yet. Linking it is a quick win; regular, topic-matched videos (e.g. the "four pillars" explainer) would then add real brand signal.
+- **Missing:** a Wikipedia page, Reddit discussion, and coverage by outside press. This is the biggest thing holding the score back, and it takes time to build.
 
 ### Content E-E-A-T (75/100)
 - Author Shahab Hosseini, PhD, Director of Products & Ops, with a team page, a LinkedIn link and Person schema.
@@ -85,6 +87,7 @@ None found. AI crawlers are allowed, llms.txt is present, schema is present, the
 ---
 
 ## Quick Wins (Implement This Week)
+0. Add the YouTube channel URL to the Organization schema `sameAs` and to llms.txt (a 5-minute fix, added 2026-12-15).
 1. Link the Gartner $110.6B source and name the source of the $40B forecast.
 2. Add a 40 to 60 word answer paragraph at the top of each H2 section.
 3. Make the H1 and title tag match, and fix the capitalisation.
@@ -103,7 +106,8 @@ None found. AI crawlers are allowed, llms.txt is present, schema is present, the
 
 ### Week 3: Brand signals
 - [ ] Join relevant Reddit threads (r/LocalLLaMA, r/sysadmin, r/indonesia) as genuine participation
-- [ ] Turn the "four pillars" framework into a short YouTube or LinkedIn video
+- [ ] Add the YouTube channel (https://www.youtube.com/@MonolitLabs) to the Organization schema `sameAs`, llms.txt and the site footer
+- [ ] Turn the "four pillars" framework into a video on the existing YouTube channel, and link it from the article
 
 ### Week 4: Authority
 - [ ] Pitch the article's angle to Southeast Asian tech press (e.g. Tech in Asia, DailySocial)
