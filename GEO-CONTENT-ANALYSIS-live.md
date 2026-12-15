@@ -153,3 +153,51 @@ Doing items 1–3 above plus the Quick Wins should bring the score to roughly **
 - *Several publishers blocked automated access* (NBER, OUP, PNAS, Science, AEA, INFORMS, PwC, Gartner, DataCamp, Bloomberg), and McKinsey didn't respond. *Those claims were checked against abstracts, official summaries and search results; items marked "Unverifiable" need a manual check of the full paper.*
 - *Scores are rubric judgments and can vary by about 5 points between runs.*
 - *The raw script scores for the live page and the draft were measured on different text blocks, so they aren't directly comparable.*
+
+---
+
+# Re-check after edits (2026-12-15, page modified 09:16:30)
+**Method:** I fetched the page again and compared it with the earlier copy, word for word and link by link. Then two sub-agents re-scored it (E-E-A-T and citability). I didn't repeat the fact-check, because the claims and links are unchanged apart from the one removed certificate sentence.
+
+## What changed on the page
+| Fix | Status |
+|---|---|
+| Certificate clause removed | ✅ Fixed |
+| "Anectdotally" → "Anecdotally" | ✅ Fixed |
+| "entreprise" → "enterprise" (visible text and FAQ schema) | ✅ Fixed |
+| `dateModified` now later than `datePublished` | ✅ Fixed |
+| The rest of the article text, and all 64 links | Unchanged |
+
+## New scores
+| Measure | Before | **After** |
+|---|---|---|
+| E-E-A-T content score | 48 | **50** (Below Average, 40–54) |
+| ↳ Trustworthiness: accurate claims | 0/4 | **2/4** ("mostly accurate"; the false certificate claim is gone) |
+| AI citability (rubric) | 77 | **77** (no change) |
+| Citability script, URL run | 50.0 | 50.0 |
+| Citability script, article body only | 67.3 | 67.3 |
+
+The edits were a removed sentence and typo fixes. They don't add an answer, a statistic or any structure, so citability didn't move.
+
+Three of the earlier E-E-A-T points (credentials 4, author page 3, editorial 2) aren't values the rubric allows. The sub-agent kept them so this run compares with the last one. Applying the rubric strictly puts the score between **47 and 53**.
+
+## Still open (ranked by gain)
+1. **Client audits.** Publish the data behind "our own client audits" (sample size, sector, results), or delete the phrase. **Up to +11 Experience.** It would also make the "Case Study" tag accurate.
+2. **Method.** Explain how the audits and the readiness score work. **+2**
+3. **Accuracy (2 → 4/4):**
+   - Point the "capability boundary" link to https://doi.org/10.1287/orsc.2025.21838.
+   - Split takeaway 5 so each figure sits with its own study.
+   - Confirm the 83% figure in the NBER PDF.
+   **+2**
+4. **Reviews.** Show verifiable reviews (for example the Google rating), not only testimonials. **+2**
+5. **Editorial policy.** /editorial-policy returns 404: fix it or link the charter on /articles. Also set `meta author` to Shahab Hosseini. **About +1 each**
+6. **Citability, no score change yet:**
+   - Number the action-plan steps and add a one-line summary.
+   - Reword the FAQ questions: "Where are…" → "What are…", "What should AI strategy 2027 include?" → "What should a 2027 AI strategy include?", and add "the" to "What is AI Productivity Paradox?"
+   - "What training needs to cover?" → "What should AI training cover?"
+   - Reword "Which option closes the AI payoff gap?"
+   - "STILL ASKED AFTER READING." → "Frequently asked questions"
+7. **Tag.** Retag the article from "Case Study" to "Research Brief", unless fix 1 adds a real case.
+
+## Cache warning
+The first fetch at 09:47 still got the **old** page (with the certificate clause) from CloudFront. The cache settings (`stale-while-revalidate=86400`) mean crawlers can keep getting the old version for up to a day. A CloudFront invalidation of `/articles/ai-productivity-paradox-2027` would stop that.
